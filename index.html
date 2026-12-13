@@ -1,2218 +1,2013 @@
-```html
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PragmaFit</title>
 
-  <!-- Google Fonts: Space Grotesk (números y títulos) e Inter (UI) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            carbon: 'rgb(var(--bg-main) / <alpha-value>)',
-            surface: 'rgb(var(--bg-surface) / <alpha-value>)',
-            surface2: 'rgb(var(--bg-surface-2) / <alpha-value>)',
-            borderSubtle: 'rgb(var(--border-subtle) / <alpha-value>)',
-            offwhite: 'rgb(var(--text-main) / <alpha-value>)',
-            muted: 'rgb(var(--text-muted) / <alpha-value>)',
-            coral: 'rgb(var(--accent) / <alpha-value>)',
-            coralHover: 'rgb(var(--accent-hover) / <alpha-value>)',
-            emeraldOk: 'rgb(var(--ok-color) / <alpha-value>)',
-            amberWarn: 'rgb(var(--accent-sec) / <alpha-value>)'
-          },
-          fontFamily: {
-            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
-            sans: ['Inter', 'system-ui', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
+  <!-- PWA Config -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#141416" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PragmaFit" />
+  <link rel="apple-touch-icon" href="./icon.png" />
 
   <style>
-    /* Tema por defecto: Energía y Acción (Gym / Progreso) */
     :root {
-      --bg-main: 20 20 22;         /* #141416 Negro carbón */
-      --bg-surface: 30 30 34;      /* #1E1E22 Gris oscuro */
-      --bg-surface-2: 38 38 44;    /* #26262C Superficie secundaria */
-      --border-subtle: 50 50 58;   /* #32323A Borde sutil */
-      --text-main: 250 250 250;    /* #FAFAFA Blanco roto */
-      --text-muted: 161 161 170;   /* #A1A1AA Texto secundario */
-      --accent: 230 57 70;         /* #E63946 Rojo coral */
-      --accent-hover: 214 40 57;   /* #D62839 Rojo coral hover */
-      --ok-color: 46 196 182;      /* #2EC4B6 Verde éxito */
-      --accent-sec: 244 162 97;    /* #F4A261 Alerta cálida */
+      /* Tema Energía y Acción (Gym & Progreso) */
+      --bg: #141416;
+      --surface: #1e1e22;
+      --surface-alt: #27272c;
+      --text: #FAFAFA;
+      --text-muted: #9e9ea7;
+      --border: #323238;
+      --accent: #E63946;
+      --accent-text: #FAFAFA;
+      --accent-soft: rgba(230, 57, 70, 0.16);
+      --secondary: #ff6b6b;
+      --success: #2ec4b6;
+      --warning: #ff9f1c;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
 
-    /* Tema Minimalista Premium (Nutri / Despensa / Recetas) */
-    [data-theme="nutri"] {
-      --bg-main: 234 230 223;      /* #EAE6DF Arena / beige suave */
-      --bg-surface: 247 245 240;   /* #F7F5F0 Blanco cálido */
-      --bg-surface-2: 239 236 229; /* #EFECE5 Superficie secundaria */
-      --border-subtle: 214 208 196;/* #D6D0C4 Borde sutil */
-      --text-main: 31 36 33;       /* #1F2421 Grafito */
-      --text-muted: 90 97 93;      /* #5A615D Gris grafito */
-      --accent: 43 89 195;         /* #2B59C3 Azul cobalto */
-      --accent-hover: 34 72 160;   /* #2248A0 Azul cobalto hover */
-      --ok-color: 42 127 98;       /* #2A7F62 Verde limpio */
-      --accent-sec: 154 107 63;    /* #9A6B3F Bronce sutil */
+    body.theme-nutri {
+      /* Tema Minimalista Premium (Nutri, Despensa & Recetas) */
+      --bg: #EAE6DF;
+      --surface: #F7F5F0;
+      --surface-alt: #DFD9CE;
+      --text: #1F2421;
+      --text-muted: #5c635e;
+      --border: #CFC8BC;
+      --accent: #2B59C3;
+      --accent-text: #F7F5F0;
+      --accent-soft: rgba(43, 89, 195, 0.12);
+      --secondary: #9A6B3F;
+      --success: #2a7f62;
+      --warning: #b86b11;
+      --shadow: 0 4px 16px rgba(31, 36, 33, 0.08);
     }
 
     * {
-      -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      background-color: rgb(var(--bg-main));
-      color: rgb(var(--text-main));
-      font-family: 'Inter', system-ui, sans-serif;
-      overscroll-behavior-y: none;
-      transition: background-color 0.28s ease, color 0.28s ease;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      padding-bottom: 84px;
+      min-height: 100vh;
     }
 
-    header, nav, .theme-transition {
-      transition: background-color 0.28s ease, border-color 0.28s ease, color 0.28s ease;
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
-    .font-display, .num {
-      font-family: 'Space Grotesk', system-ui, sans-serif;
-      font-variant-numeric: tabular-nums;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
     }
 
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: rgb(var(--bg-main)); }
-    ::-webkit-scrollbar-thumb { background: rgb(var(--border-subtle)); border-radius: 9999px; }
-        <div class="relative flex items-center">
-          <select id="profileQuickSelect" onchange="switchProfile(this.value)"
-            class="appearance-none bg-surface2 border border-borderSubtle hover:border-coral/70 text-offwhite text-xs font-semibold rounded-xl pl-2.5 pr-7 py-1.5 focus:outline-none focus:border-coral max-w-[125px] truncate cursor-pointer">
-          </select>
-          <svg class="w-3.5 h-3.5 text-muted absolute right-2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="m6 9 6 6 6-6"/>
-          </svg>
-        </div>
-      </div>
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      display: inline-block;
+    }
 
-      <!-- Acciones derechas: Timer, Perfiles, Ajustes -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="toggleTimerPanel()" id="headerTimerBtn"
-          class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-surface2 border border-borderSubtle hover:border-coral/70 text-xs font-display font-semibold transition-colors"
-          title="Temporizador de descanso">
-          <svg class="w-3.5 h-3.5 text-coral" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="13" r="8"></circle>
-            <path d="M12 9v4l2.5 2.5M9 2h6"></path>
-          </svg>
-          <span id="headerTimerDisplay" class="num">01:30</span>
-        </button>
+    .profile-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-        <button onclick="openProfilesModal()"
-          class="p-2 rounded-xl bg-surface2 border border-borderSubtle hover:border-coral/70 text-offwhite transition-colors"
-          title="Gestionar Perfiles">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
-          </svg>
-        </button>
+    select, input, textarea {
+      font-family: inherit;
+      font-size: 0.92rem;
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.2s, background-color 0.25s, color 0.25s;
+    }
 
-        <button onclick="openSettingsModal()"
-          class="p-2 rounded-xl bg-surface2 border border-borderSubtle hover:border-coral/70 text-offwhite transition-colors"
-          title="Ajustes y Respaldo">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
-      </div>
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease, background-color 0.25s ease;
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-bronze {
+      background-color: var(--secondary);
+      color: #FAFAFA;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Container & Sections */
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-ok {
+      background-color: rgba(46, 196, 182, 0.16);
+      color: var(--success);
+    }
+
+    .badge-warn {
+      background-color: rgba(255, 159, 28, 0.18);
+      color: var(--warning);
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.83rem;
+      line-height: 1.4;
+    }
+
+    /* Tabs / Subnav */
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .pills::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex: 1;
+      white-space: nowrap;
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      background-color: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    /* Gym Live Session Banner */
+    .live-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .live-box {
+      background-color: var(--surface-alt);
+      border-radius: 10px;
+      padding: 8px 4px;
+    }
+
+    .live-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .live-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Exercise Set Rows */
+    .set-row {
+      display: grid;
+      grid-template-columns: 34px 1fr 1fr 44px;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .set-num {
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .set-input {
+      width: 100%;
+      text-align: center;
+      padding: 7px 4px;
+      font-weight: 700;
+    }
+
+    .check-btn {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .check-btn.done {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    /* Rest Timer Floating Bar */
+    .timer-bar {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 652px;
+      background-color: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 45;
+      box-shadow: var(--shadow);
+    }
+
+    .timer-bar.visible {
+      display: flex;
+    }
+
+    /* Progress Bars (Nutri) */
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .macro-item {
+      background-color: var(--surface-alt);
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .macro-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .bar-bg {
+      height: 8px;
+      background-color: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background-color: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .bar-fill.bronze {
+      background-color: var(--secondary);
+    }
+
+    /* Lists */
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .form-full {
+      grid-column: 1 / -1;
+    }
+
+    label.field-lbl {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 50;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn span.ico {
+      font-size: 1.15rem;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--accent);
+      color: var(--accent-text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    svg.chart {
+      width: 100%;
+      height: 150px;
+      background-color: var(--surface-alt);
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>PragmaFit</span>
     </div>
-
-    <!-- PANEL DESPLEGABLE DEL TEMPORIZADOR DE DESCANSO -->
-    <div id="timerPanel" class="hidden border-t border-borderSubtle bg-surface">
-      <div class="max-w-2xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-3">
-          <div id="timerBigDisplay" class="font-display font-bold text-2xl num text-offwhite w-20">01:30</div>
-          <div class="flex items-center gap-1">
-            <button onclick="setTimerPreset(60)" class="px-2 py-1.5 rounded-lg bg-surface2 border border-borderSubtle hover:border-coral text-xs font-display font-semibold">60s</button>
-            <button onclick="setTimerPreset(90)" class="px-2 py-1.5 rounded-lg bg-surface2 border border-borderSubtle hover:border-coral text-xs font-display font-semibold">90s</button>
-            <button onclick="setTimerPreset(120)" class="px-2 py-1.5 rounded-lg bg-surface2 border border-borderSubtle hover:border-coral text-xs font-display font-semibold">120s</button>
-            <button onclick="setTimerPreset(180)" class="px-2 py-1.5 rounded-lg bg-surface2 border border-borderSubtle hover:border-coral text-xs font-display font-semibold">180s</button>
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button id="timerToggleBtn" onclick="toggleTimerRun()" class="px-3.5 py-1.5 rounded-lg bg-coral hover:bg-coralHover text-white text-xs font-semibold">Iniciar</button>
-          <button onclick="resetTimer()" class="px-3 py-1.5 rounded-lg bg-surface2 border border-borderSubtle text-muted hover:text-offwhite text-xs font-semibold">Reset</button>
-        </div>
-      </div>
+    <div class="profile-bar">
+      <select id="profile-select" aria-label="Perfil activo"></select>
+      <button class="btn btn-ghost btn-sm" onclick="openProfileModal()">⚙️</button>
     </div>
   </header>
 
-  <!-- CONTENIDO PRINCIPAL -->
-  <main id="appMain" class="flex-1 w-full max-w-2xl mx-auto px-3.5 pt-4 pb-24">
-    <!-- Render dinámico -->
-  </main>
+  <div id="toast" class="toast"></div>
 
-  <!-- NAVEGACIÓN INFERIOR FIJA (5 PESTAÑAS) -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-borderSubtle pb-[env(safe-area-inset-bottom)]">
-    <div class="max-w-2xl mx-auto grid grid-cols-5 h-16">
-      <button onclick="switchTab('gym')" id="nav-gym" class="nav-btn flex flex-col items-center justify-center gap-1 text-coral">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M6.5 6.5h11M6.5 17.5h11M4 10v4M20 10v4M7 4v16M17 4v16"></path>
-        </svg>
-        <span class="text-[10px] font-semibold">Gym</span>
-      </button>
-
-      <button onclick="switchTab('nutri')" id="nav-nutri" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-offwhite">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"></path>
-          <circle cx="12" cy="9" r="2.5"></circle>
-        </svg>
-        <span class="text-[10px] font-semibold">Nutri</span>
-      </button>
-
-      <button onclick="switchTab('pantry')" id="nav-pantry" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-offwhite">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
-          <path d="m3.3 7 8.7 5 8.7-5M12 22V12"></path>
-        </svg>
-        <span class="text-[10px] font-semibold">Despensa</span>
-      </button>
-
-      <button onclick="switchTab('recipes')" id="nav-recipes" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-offwhite">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
-        </svg>
-        <span class="text-[10px] font-semibold">Recetas</span>
-      </button>
-
-      <button onclick="switchTab('progress')" id="nav-progress" class="nav-btn flex flex-col items-center justify-center gap-1 text-muted hover:text-offwhite">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path d="M3 3v18h18"></path>
-          <path d="m19 9-5 5-4-4-3 3"></path>
-        </svg>
-        <span class="text-[10px] font-semibold">Progreso</span>
-      </button>
+  <!-- Temporizador de descanso -->
+  <div id="timer-bar" class="timer-bar">
+    <div>
+      <span class="muted">Descanso:</span>
+      <strong id="timer-display" style="font-size:1.1rem; margin-left:6px;">01:30</strong>
     </div>
-  </nav>
-
-  <!-- CONTENEDOR DE MODALES DINÁMICOS -->
-  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
-    <div id="modalContent" class="bg-surface border border-borderSubtle rounded-t-3xl sm:rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 shadow-2xl animate-fade">
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-ghost btn-sm" onclick="adjustTimer(30)">+30s</button>
+      <button class="btn btn-sm" onclick="stopTimer()">Listo</button>
     </div>
   </div>
 
-  <!-- TOASTS -->
-  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+  <main>
+    <!-- ==================== VISTA 1: GYM ==================== -->
+    <section id="view-gym" class="view active">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Sesión en Vivo</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-ghost btn-sm" onclick="startTimer(90)">⏱ 90s</button>
+            <button class="btn btn-sm" onclick="finishWorkoutSession()">Guardar Sesión</button>
+          </div>
+        </div>
+        <div class="live-grid">
+          <div class="live-box">
+            <div class="live-val" id="live-exercises">0/5</div>
+            <div class="live-lbl">Ejercicios</div>
+          </div>
+          <div class="live-box">
+            <div class="live-val" id="live-sets">0</div>
+            <div class="live-lbl">Series</div>
+          </div>
+          <div class="live-box">
+            <div class="live-val" id="live-reps">0</div>
+            <div class="live-lbl">Reps</div>
+          </div>
+          <div class="live-box">
+            <div class="live-val" id="live-vol">0 kg</div>
+            <div class="live-lbl">Volumen</div>
+          </div>
+        </div>
+      </div>
 
-  <script>
-    // =========================================================================
-    // 1. DATOS INICIALES (RUTINA 3x1, PRODUCTOS, DESPENSA, RECETAS, PERFIL DIEGO)
-    // =========================================================================
-    const STORAGE_KEY = 'modo_combate_v2_state';
+      <div class="pills" id="gym-day-pills">
+        <button class="pill active" data-day="0" onclick="selectGymDay(0)">🔥 Empuje</button>
+        <button class="pill" data-day="1" onclick="selectGymDay(1)">🦍 Tirón</button>
+        <button class="pill" data-day="2" onclick="selectGymDay(2)">🦵 Pierna/Core</button>
+      </div>
 
-    function getTodayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
+      <div id="gym-day-header" class="card" style="padding:10px 14px;"></div>
+      <div id="gym-exercises-list"></div>
 
-    function clone(obj) {
-      return JSON.parse(JSON.stringify(obj));
-    }
+      <button class="btn btn-ghost btn-block" onclick="openExerciseModal()">+ Agregar Ejercicio al Día</button>
+    </section>
 
-    const DEFAULT_ROUTINE_3X1 = {
-      day1: {
-        id: 'day1',
-        shortLabel: '🔥 Día 1: Empuje',
-        title: '🔥 Día 1: Empuje (Pecho, Hombros y Tríceps)',
+    <!-- ==================== VISTA 2: NUTRICIÓN ==================== -->
+    <section id="view-nutri" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="card-title" id="nutri-profile-title">Meta Diaria</span>
+            <div class="muted" id="nutri-goal-sub"></div>
+          </div>
+          <input type="date" id="nutri-date" onchange="renderNutri()" style="max-width:142px;" />
+        </div>
+
+        <div class="macro-grid">
+          <div class="macro-item">
+            <div class="macro-top">
+              <span>Calorías</span>
+              <span id="txt-kcal">0 / 2100</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="bar-kcal" style="width:0%"></div></div>
+          </div>
+          <div class="macro-item">
+            <div class="macro-top">
+              <span>Proteína</span>
+              <span id="txt-prot">0 / 180g</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill bronze" id="bar-prot" style="width:0%"></div></div>
+          </div>
+          <div class="macro-item">
+            <div class="macro-top">
+              <span>Carbos</span>
+              <span id="txt-carb">0 / 160g</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="bar-carb" style="width:0%"></div></div>
+          </div>
+          <div class="macro-item">
+            <div class="macro-top">
+              <span>Grasas</span>
+              <span id="txt-fat">0 / 80g</span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill bronze" id="bar-fat" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+          <div>
+            <strong>💧 Hidratación:</strong> <span id="water-val">0</span> ml
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-ghost btn-sm" onclick="addWater(-250)">-250</button>
+            <button class="btn btn-sm" onclick="addWater(250)">+250 ml</button>
+            <button class="btn btn-bronze btn-sm" onclick="addWater(500)">+500 ml</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Registro Rápido desde Tabla de Productos -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Registrar Comida</span>
+          <button class="btn btn-ghost btn-sm" onclick="openProductModal()">+ Nuevo Producto</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-full">
+            <label class="field-lbl">Producto de tu tabla</label>
+            <select id="nutri-product-select" style="width:100%;"></select>
+          </div>
+          <div>
+            <label class="field-lbl">Porciones / Cantidad</label>
+            <input type="number" id="nutri-qty" value="1" step="0.25" min="0.1" style="width:100%;" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; cursor:pointer; padding-bottom:8px;">
+              <input type="checkbox" id="nutri-deduct-pantry" checked />
+              Descontar despensa
+            </label>
+          </div>
+        </div>
+        <button class="btn btn-block" onclick="logFoodFromProduct()">Agregar al Día</button>
+      </div>
+
+      <!-- Comidas del día -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Consumo del Día</span>
+          <span class="badge" id="nutri-log-count">0 items</span>
+        </div>
+        <div id="nutri-logs-list"></div>
+      </div>
+
+      <!-- Tabla de productos -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Tabla de Productos Base</span>
+        </div>
+        <div id="products-table-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 3: DESPENSA ==================== -->
+    <section id="view-pantry" class="view">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Inventario de Despensa</span>
+          <button class="btn btn-sm" onclick="openPantryModal()">+ Agregar Stock</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:6px;">
+          <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="exportPantryText('all')">📋 Copiar Todo (Texto)</button>
+          <button class="btn btn-bronze btn-sm" style="flex:1;" onclick="exportPantryText('low')">🛒 Lista Faltantes</button>
+        </div>
+        <div id="pantry-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 4: RECETAS Y MENÚ ==================== -->
+    <section id="view-recipes" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <span class="card-title">Recetas y Menú</span>
+            <div class="muted">Cruce automático con tu despensa y reparto por platos</div>
+          </div>
+          <button class="btn btn-sm" onclick="openRecipeModal()">+ Nueva Receta</button>
+        </div>
+        <div id="recipes-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 5: PROGRESO ==================== -->
+    <section id="view-progress" class="view">
+      <!-- Registro de Peso y Grasa -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Mapa de Progreso</span>
+          <span class="badge" id="progress-target-badge">Meta: 100 kg</span>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label class="field-lbl">Peso Actual (kg)</label>
+            <input type="number" id="prog-weight" step="0.1" placeholder="Ej: 114.2" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-lbl">% Grasa (opcional)</label>
+            <input type="number" id="prog-bf" step="0.1" placeholder="Ej: 26.5" style="width:100%;" />
+          </div>
+        </div>
+        <button class="btn btn-block" onclick="saveProgressEntry()">Registrar Medición</button>
+
+        <div style="margin-top:14px;">
+          <div class="muted"><strong>Evolución Peso Corporal (kg)</strong></div>
+          <svg id="chart-weight" class="chart" viewBox="0 0 320 140"></svg>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="muted"><strong>Evolución % Grasa Corporal</strong></div>
+          <svg id="chart-bf" class="chart" viewBox="0 0 320 140"></svg>
+        </div>
+        <div id="progress-history-list" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- Calculadora US Navy % Grasa -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Calculadora % Grasa (US Navy)</span>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label class="field-lbl">Cuello (cm)</label>
+            <input type="number" id="navy-neck" step="0.5" placeholder="Ej: 42" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-lbl">Cintura / Ombligo (cm)</label>
+            <input type="number" id="navy-waist" step="0.5" placeholder="Ej: 102" style="width:100%;" />
+          </div>
+          <div id="navy-hip-wrap" style="display:none;" class="form-full">
+            <label class="field-lbl">Cadera (cm - Mujeres)</label>
+            <input type="number" id="navy-hip" step="0.5" placeholder="Ej: 98" style="width:100%;" />
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-block" onclick="calculateUSNavy()">Calcular y Copiar al Registro</button>
+        <div id="navy-result" class="muted" style="margin-top:8px; font-weight:700;"></div>
+      </div>
+
+      <!-- Historial de Sesiones Gym -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Historial de Entrenamientos</span>
+          <span class="badge" id="gym-sessions-count">0 sesiones</span>
+        </div>
+        <div id="gym-history-list"></div>
+      </div>
+
+      <!-- Respaldo JSON -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Respaldo de Datos</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="exportJSON()">⬇️ Exportar JSON</button>
+          <label class="btn btn-ghost btn-sm" style="flex:1; margin:0;">
+            ⬆️ Importar JSON
+            <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Navegación Inferior -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="gym" onclick="switchView('gym')">
+      <span class="ico">🏋️</span>
+      <span>Gym</span>
+    </button>
+    <button class="nav-btn" data-view="nutri" onclick="switchView('nutri')">
+      <span class="ico">🥗</span>
+      <span>Nutri</span>
+    </button>
+    <button class="nav-btn" data-view="pantry" onclick="switchView('pantry')">
+      <span class="ico">📦</span>
+      <span>Despensa</span>
+    </button>
+    <button class="nav-btn" data-view="recipes" onclick="switchView('recipes')">
+      <span class="ico">🍳</span>
+      <span>Recetas</span>
+    </button>
+    <button class="nav-btn" data-view="progress" onclick="switchView('progress')">
+      <span class="ico">📈</span>
+      <span>Progreso</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODALES ==================== -->
+  <!-- Modal Perfil -->
+  <div id="modal-profile" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title">Perfiles y Metas</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-profile')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label class="field-lbl">Nombre</label>
+          <input type="text" id="prof-name" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Sexo</label>
+          <select id="prof-sex" style="width:100%;">
+            <option value="M">Hombre</option>
+            <option value="F">Mujer</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl">Altura (cm)</label>
+          <input type="number" id="prof-height" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Peso Meta (kg)</label>
+          <input type="number" id="prof-target-weight" step="0.1" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Calorías (kcal)</label>
+          <input type="number" id="prof-kcal" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Proteína (g)</label>
+          <input type="number" id="prof-prot" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Carbos (g)</label>
+          <input type="number" id="prof-carb" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Grasas (g)</label>
+          <input type="number" id="prof-fat" style="width:100%;" />
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn" style="flex:1;" onclick="saveCurrentProfile()">Guardar Cambios</button>
+        <button class="btn btn-ghost" onclick="createNewProfile()">+ Nuevo Perfil</button>
+      </div>
+      <button class="btn btn-bronze btn-block" style="margin-top:8px;" onclick="exportProfileText()">📤 Exportar Ficha y Objetivos (Texto)</button>
+    </div>
+  </div>
+
+  <!-- Modal Nuevo Producto -->
+  <div id="modal-product" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title">Agregar Producto a Tabla</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-product')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-full">
+          <label class="field-lbl">Nombre y Porción (ej: Atún lomitos 1 lata)</label>
+          <input type="text" id="prod-name" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Calorías (kcal)</label>
+          <input type="number" id="prod-kcal" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Proteína (g)</label>
+          <input type="number" id="prod-prot" step="0.1" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Carbos (g)</label>
+          <input type="number" id="prod-carb" step="0.1" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Grasas (g)</label>
+          <input type="number" id="prod-fat" step="0.1" style="width:100%;" />
+        </div>
+        <div class="form-full">
+          <label class="field-lbl">Vincular a ítem de despensa (opcional)</label>
+          <select id="prod-pantry-link" style="width:100%;"></select>
+        </div>
+      </div>
+      <button class="btn btn-block" onclick="saveNewProduct()">Guardar Producto</button>
+    </div>
+  </div>
+
+  <!-- Modal Despensa -->
+  <div id="modal-pantry" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title">Ítem de Despensa</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-pantry')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-full">
+          <label class="field-lbl">Alimento</label>
+          <input type="text" id="pan-name" placeholder="Ej: Pechuga de pollo" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Cantidad Actual</label>
+          <input type="number" id="pan-qty" step="0.1" value="1" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Unidad (ej: un, kg, latas)</label>
+          <input type="text" id="pan-unit" value="un" style="width:100%;" />
+        </div>
+        <div class="form-full">
+          <label class="field-lbl">Alerta stock bajo cuando sea menor o igual a:</label>
+          <input type="number" id="pan-min" step="0.1" value="2" style="width:100%;" />
+        </div>
+      </div>
+      <button class="btn btn-block" onclick="savePantryItem()">Guardar en Despensa</button>
+    </div>
+  </div>
+
+  <!-- Modal Nueva Receta -->
+  <div id="modal-recipe" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title">Crear Receta</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-recipe')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-full">
+          <label class="field-lbl">Nombre de la Receta</label>
+          <input type="text" id="rec-name" placeholder="Ej: Pollo teriyaki con arroz" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Platos / Personas que rinde</label>
+          <input type="number" id="rec-servings" value="2" min="1" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Kcal por plato</label>
+          <input type="number" id="rec-kcal" placeholder="550" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Proteína por plato (g)</label>
+          <input type="number" id="rec-prot" placeholder="48" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Carbos por plato (g)</label>
+          <input type="number" id="rec-carb" placeholder="52" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Grasas por plato (g)</label>
+          <input type="number" id="rec-fat" placeholder="14" style="width:100%;" />
+        </div>
+      </div>
+      <div style="margin:8px 0;">
+        <label class="field-lbl">Ingredientes (descuenta de despensa al cocinar)</label>
+        <div id="rec-ing-builder"></div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:6px;" onclick="addRecipeIngRow()">+ Ingrediente</button>
+      </div>
+      <button class="btn btn-block" onclick="saveRecipe()">Guardar Receta</button>
+    </div>
+  </div>
+
+  <!-- Modal Servir Receta Multi-Perfil -->
+  <div id="modal-serve" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title" id="serve-title">Servir Receta</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-serve')">✕</button>
+      </div>
+      <p class="muted" style="margin-bottom:10px;">Indica cuántos platos consumirá cada perfil hoy. Se descontarán los ingredientes de la despensa y se sumarán los macros a cada perfil.</p>
+      <div id="serve-profiles-list"></div>
+      <button class="btn btn-block" style="margin-top:12px;" onclick="confirmServeRecipe()">Confirmar y Registrar</button>
+    </div>
+  </div>
+
+  <!-- Modal Agregar Ejercicio -->
+  <div id="modal-exercise" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title">Agregar Ejercicio</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-exercise')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-full">
+          <label class="field-lbl">Nombre del Ejercicio</label>
+          <input type="text" id="ex-name" placeholder="Ej: Fondos en paralelas" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Series</label>
+          <input type="number" id="ex-sets" value="3" min="1" max="8" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Rango Reps</label>
+          <input type="text" id="ex-reps" value="8-12" style="width:100%;" />
+        </div>
+        <div>
+          <label class="field-lbl">Peso inicial (kg)</label>
+          <input type="number" id="ex-weight" value="10" step="0.5" style="width:100%;" />
+        </div>
+        <div class="form-full">
+          <label class="field-lbl">Nota técnica</label>
+          <input type="text" id="ex-note" placeholder="Control excéntrico 2 seg" style="width:100%;" />
+        </div>
+      </div>
+      <button class="btn btn-block" onclick="saveNewExercise()">Agregar a Rutina</button>
+    </div>
+  </div>
+
+<script>
+  const STORAGE_KEY = 'pragmafit_data_v1';
+
+  const DEFAULT_DATA = {
+    activeProfileId: 'p_diego',
+    activeGymDay: 0,
+    profiles: [
+      {
+        id: 'p_diego',
+        name: 'Diego',
+        sex: 'M',
+        height: 185,
+        targetWeight: 100,
+        kcal: 2100,
+        prot: 180,
+        carb: 160,
+        fat: 80
+      }
+    ],
+    routine: [
+      {
+        dayName: 'Día 1: Empuje (Pecho, Hombros y Tríceps)',
         focus: 'Fuerza en pecho, hipertrofia en hombros y tríceps.',
         exercises: [
-          { id: 'd1_e1', name: 'Press de Banca en Smith', sets: 3, repsTarget: '5-8', defaultWeight: 50, defaultReps: 6, note: '50kg inicial; subir si llegas a 8 limpias.' },
-          { id: 'd1_e2', name: 'Press Inclinado con Mancuernas', sets: 3, repsTarget: '8-12', defaultWeight: 15, defaultReps: 10, note: 'Ligero ángulo neutro para estabilidad.' },
-          { id: 'd1_e3', name: 'Press de Hombro con Mancuernas (Neutro)', sets: 3, repsTarget: '8-12', defaultWeight: 12.5, defaultReps: 10, note: 'Agarre neutro para proteger manguito rotador.' },
-          { id: 'd1_e4', name: 'Vuelos Laterales con Mancuernas', sets: 3, repsTarget: '12-15', defaultWeight: 7.5, defaultReps: 12, note: '7.5kg; movimiento nace desde los codos.' },
-          { id: 'd1_e5', name: 'Extensión de Tríceps tras nuca con Mancuerna', sets: 3, repsTarget: '10-12', defaultWeight: 15, defaultReps: 10, note: 'Agarre neutro sosteniendo la cabeza de la mancuerna.' }
+          { id: 'e1', name: 'Press de Banca en Smith', targetReps: '5-8', note: 'Usa los 50kg con los que dominas 6 reps. Si llegas a 8 limpias, sube peso.', sets: [{w:50,r:6,done:false},{w:50,r:6,done:false},{w:50,r:6,done:false}] },
+          { id: 'e2', name: 'Press Inclinado con Mancuernas', targetReps: '8-12', note: 'Ligero ángulo neutro para mayor estabilidad en hombros.', sets: [{w:15,r:10,done:false},{w:15,r:10,done:false},{w:15,r:10,done:false}] },
+          { id: 'e3', name: 'Press de Hombro Mancuernas (Neutro)', targetReps: '8-12', note: 'Agarre neutro protege el manguito rotador y empuja con fuerza.', sets: [{w:12.5,r:10,done:false},{w:12.5,r:10,done:false},{w:12.5,r:10,done:false}] },
+          { id: 'e4', name: 'Vuelos Laterales con Mancuernas', targetReps: '12-15', note: '7.5kg. Que el movimiento nazca de los codos, no de las manos.', sets: [{w:7.5,r:12,done:false},{w:7.5,r:12,done:false},{w:7.5,r:12,done:false}] },
+          { id: 'e5', name: 'Extensión Tríceps tras nuca Mancuerna', targetReps: '10-12', note: 'Agarre neutro sosteniendo la cabeza de la mancuerna.', sets: [{w:12.5,r:10,done:false},{w:12.5,r:10,done:false},{w:12.5,r:10,done:false}] }
         ]
       },
-      day2: {
-        id: 'day2',
-        shortLabel: '🦍 Día 2: Tirón',
-        title: '🦍 Día 2: Tirón (Espalda, Bíceps y Deltoides Post.)',
+      {
+        dayName: 'Día 2: Tirón (Espalda, Bíceps y Deltoides Post.)',
         focus: 'Amplitud de espalda y desarrollo del braquial.',
         exercises: [
-          { id: 'd2_e1', name: 'Dominadas (Agarre Prono)', sets: 3, repsTarget: 'Fallo', defaultWeight: 0, defaultReps: 6, note: 'Si no salen limpias, negativas lentas o remo invertido en Smith.' },
-          { id: 'd2_e2', name: 'Remo a una mano con Mancuerna (Neutro)', sets: 3, repsTarget: '8-10 c/u', defaultWeight: 20, defaultReps: 9, note: '20kg con pausa de 1s arriba en cada repetición.' },
-          { id: 'd2_e3', name: 'Vuelos Posteriores', sets: 3, repsTarget: '12-15', defaultWeight: 7.5, defaultReps: 12, note: '7.5kg o 5kg, contracción estricta atrás.' },
-          { id: 'd2_e4', name: 'Curl Martillo con Mancuernas (Neutro)', sets: 3, repsTarget: '10-12', defaultWeight: 12.5, defaultReps: 10, note: 'Volumen lateral al brazo sin necesidad de supinar.' },
-          { id: 'd2_e5', name: 'Curl Inverso con Mancuernas (Prono)', sets: 2, repsTarget: '10-15', defaultWeight: 7.5, defaultReps: 12, note: 'Palma hacia abajo, antebrazo y bíceps.' }
+          { id: 'e6', name: 'Dominadas (Agarre Prono)', targetReps: 'Fallo', note: 'Si no salen limpias, negativas lentas o remo invertido en Smith.', sets: [{w:0,r:6,done:false},{w:0,r:5,done:false},{w:0,r:5,done:false}] },
+          { id: 'e7', name: 'Remo a una mano Mancuerna (Neutro)', targetReps: '8-10', note: 'Tope 20kg: pausa de 1 seg arriba en cada rep para mayor tensión.', sets: [{w:20,r:10,done:false},{w:20,r:10,done:false},{w:20,r:10,done:false}] },
+          { id: 'e8', name: 'Vuelos Posteriores', targetReps: '12-15', note: '7.5kg o 5kg cuidando la contracción estricta atrás.', sets: [{w:5,r:14,done:false},{w:5,r:14,done:false},{w:5,r:14,done:false}] },
+          { id: 'e9', name: 'Curl Martillo con Mancuernas', targetReps: '10-12', note: 'Volumen lateral al brazo sin necesidad de supinar.', sets: [{w:10,r:12,done:false},{w:10,r:12,done:false},{w:10,r:12,done:false}] },
+          { id: 'e10', name: 'Curl Inverso con Mancuernas (Prono)', targetReps: '10-15', note: 'Palma abajo. Desarrolla antebrazo y complementa bíceps.', sets: [{w:7.5,r:12,done:false},{w:7.5,r:12,done:false}] }
         ]
       },
-      day3: {
-        id: 'day3',
-        shortLabel: '🦵 Día 3: Piernas',
-        title: '🦵 Día 3: Piernas y Core',
-        focus: 'Carga pesada en compuestos y aislamiento controlado.',
+      {
+        dayName: 'Día 3: Piernas y Core',
+        focus: 'Carga pesada en compuestos y aislamiento.',
         exercises: [
-          { id: 'd3_e1', name: 'Sentadilla en Smith', sets: 3, repsTarget: '6-10', defaultWeight: 60, defaultReps: 8, note: '60kg; bajada controlada de 2 segundos.' },
-          { id: 'd3_e2', name: 'Peso Muerto Rumano en Smith', sets: 3, repsTarget: '8-10', defaultWeight: 50, defaultReps: 8, note: '50kg+ en Smith para progresar sobrecarga.' },
-          { id: 'd3_e3', name: 'Sentadilla Búlgara', sets: 3, repsTarget: '10-12 c/u', defaultWeight: 0, defaultReps: 10, note: 'Peso corporal hasta sacar 12 sobradas.' },
-          { id: 'd3_e4', name: 'Elevación de Pantorrillas en Smith (de pie)', sets: 3, repsTarget: '15-20', defaultWeight: 40, defaultReps: 15, note: 'Pausa 1s abajo (estiramiento) y 1s arriba.' },
-          { id: 'd3_e5', name: 'Elevación de rodillas colgado (V-Abs)', sets: 3, repsTarget: '10-15', defaultWeight: 0, defaultReps: 12, note: 'Controlado, evitando balanceo.' }
+          { id: 'e11', name: 'Sentadilla en Smith', targetReps: '6-10', note: 'Sube desde 60kg. Baja controlado (2 segundos).', sets: [{w:60,r:8,done:false},{w:60,r:8,done:false},{w:60,r:8,done:false}] },
+          { id: 'e12', name: 'Peso Muerto Rumano en Smith', targetReps: '8-10', note: 'En Smith para superar el tope de mancuernas (50kg+).', sets: [{w:50,r:10,done:false},{w:50,r:10,done:false},{w:50,r:10,done:false}] },
+          { id: 'e13', name: 'Sentadilla Búlgara', targetReps: '10-12', note: 'Peso corporal hasta sacar 12 sobradas, luego mancuernas 5kg.', sets: [{w:0,r:10,done:false},{w:0,r:10,done:false},{w:0,r:10,done:false}] },
+          { id: 'e14', name: 'Elevación Pantorrillas en Smith', targetReps: '15-20', note: 'Pausa 1 seg abajo (estiramiento) y 1 seg arriba (contracción).', sets: [{w:40,r:16,done:false},{w:40,r:16,done:false},{w:40,r:16,done:false}] },
+          { id: 'e15', name: 'Elevación rodillas colgado (V-Abs)', targetReps: '10-15', note: 'Controla la bajada sin balanceo.', sets: [{w:0,r:12,done:false},{w:0,r:12,done:false},{w:0,r:12,done:false}] }
         ]
+      }
+    ],
+    pantry: [
+      { id: 'pan_1', name: 'Huevos', qty: 18, unit: 'un', min: 6 },
+      { id: 'pan_2', name: 'Pechuga de pollo', qty: 1.5, unit: 'kg', min: 0.5 },
+      { id: 'pan_3', name: 'Atún en agua (lata)', qty: 4, unit: 'un', min: 2 },
+      { id: 'pan_4', name: 'Yogurt Protein Colun', qty: 4, unit: 'un', min: 2 },
+      { id: 'pan_5', name: 'Arroz blanco/integral', qty: 1.5, unit: 'kg', min: 0.5 },
+      { id: 'pan_6', name: 'Fideos / Pasta', qty: 2, unit: 'paq', min: 1 },
+      { id: 'pan_7', name: 'Champiñones', qty: 1, unit: 'bandeja', min: 1 },
+      { id: 'pan_8', name: 'Crema de leche', qty: 1, unit: 'un', min: 1 }
+    ],
+    products: [
+      { id: 'pr_1', name: 'Huevo entero (1 un)', kcal: 72, prot: 6.3, carb: 0.4, fat: 5.0, pantryId: 'pan_1', pantryStep: 1 },
+      { id: 'pr_2', name: 'Pechuga de pollo (150g crudo)', kcal: 165, prot: 31.0, carb: 0, fat: 3.6, pantryId: 'pan_2', pantryStep: 0.15 },
+      { id: 'pr_3', name: 'Atún en agua (1 lata drenada)', kcal: 120, prot: 26.0, carb: 0, fat: 1.0, pantryId: 'pan_3', pantryStep: 1 },
+      { id: 'pr_4', name: 'Yogurt Protein Colun (1 un)', kcal: 115, prot: 16.0, carb: 9.0, fat: 1.5, pantryId: 'pan_4', pantryStep: 1 },
+      { id: 'pr_5', name: 'Arroz cocido (150g / 1 taza)', kcal: 195, prot: 4.0, carb: 42.0, fat: 0.4, pantryId: 'pan_5', pantryStep: 0.06 },
+      { id: 'pr_6', name: 'Café negro / RedBull Sugar Free', kcal: 5, prot: 0, carb: 0, fat: 0, pantryId: '', pantryStep: 0 }
+    ],
+    recipes: [
+      {
+        id: 'rec_1',
+        name: 'Pollo Teriyaki con Arroz',
+        servings: 2,
+        kcal: 520,
+        prot: 46,
+        carb: 58,
+        fat: 9,
+        ingredients: [
+          { pantryId: 'pan_2', qty: 0.4 },
+          { pantryId: 'pan_5', qty: 0.2 }
+        ]
+      },
+      {
+        id: 'rec_2',
+        name: 'Pasta con Atún y Champiñones',
+        servings: 2,
+        kcal: 560,
+        prot: 38,
+        carb: 62,
+        fat: 16,
+        ingredients: [
+          { pantryId: 'pan_6', qty: 0.5 },
+          { pantryId: 'pan_3', qty: 2 },
+          { pantryId: 'pan_7', qty: 0.5 },
+          { pantryId: 'pan_8', qty: 0.5 }
+        ]
+      }
+    ],
+    nutriLogs: {}, // key: `${profileId}_${YYYY-MM-DD}` -> { items: [], water: 0 }
+    progressLogs: {
+      p_diego: [
+        { date: '2026-12-13', weight: 115.0, bf: null }
+      ]
+    },
+    gymHistory: []
+  };
+
+  let state = loadState();
+  let timerInterval = null;
+  let timerSeconds = 0;
+  let activeRecipeToServe = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      const parsed = JSON.parse(raw);
+      return { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
+    } catch (e) {
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function todayStr() {
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    return new Date(d.getTime() - off * 60000).toISOString().split('T')[0];
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function getActiveProfile() {
+    return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
+  }
+
+  /* ==================== NAVEGACIÓN Y TEMAS ==================== */
+  function switchView(viewName) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+    document.getElementById(`view-${viewName}`).classList.add('active');
+    document.querySelector(`.nav-btn[data-view="${viewName}"]`).classList.add('active');
+
+    const isNutriTheme = ['nutri', 'pantry', 'recipes'].includes(viewName);
+    document.body.classList.toggle('theme-nutri', isNutriTheme);
+    document.getElementById('meta-theme-color').setAttribute('content', isNutriTheme ? '#EAE6DF' : '#141416');
+
+    if (viewName === 'gym') renderGym();
+    if (viewName === 'nutri') renderNutri();
+    if (viewName === 'pantry') renderPantry();
+    if (viewName === 'recipes') renderRecipes();
+    if (viewName === 'progress') renderProgress();
+  }
+
+  /* ==================== PERFILES ==================== */
+  function renderProfileSelect() {
+    const sel = document.getElementById('profile-select');
+    sel.innerHTML = state.profiles.map(p =>
+      `<option value="${p.id}" ${p.id === state.activeProfileId ? 'selected' : ''}>${p.name}</option>`
+    ).join('');
+  }
+
+  document.getElementById('profile-select').addEventListener('change', (e) => {
+    state.activeProfileId = e.target.value;
+    saveState();
+    renderNutri();
+    renderProgress();
+    showToast(`Perfil: ${getActiveProfile().name}`);
+  });
+
+  function openProfileModal() {
+    const p = getActiveProfile();
+    document.getElementById('prof-name').value = p.name;
+    document.getElementById('prof-sex').value = p.sex;
+    document.getElementById('prof-height').value = p.height;
+    document.getElementById('prof-target-weight').value = p.targetWeight;
+    document.getElementById('prof-kcal').value = p.kcal;
+    document.getElementById('prof-prot').value = p.prot;
+    document.getElementById('prof-carb').value = p.carb;
+    document.getElementById('prof-fat').value = p.fat;
+    document.getElementById('modal-profile').classList.add('open');
+  }
+
+  function saveCurrentProfile() {
+    const p = getActiveProfile();
+    p.name = document.getElementById('prof-name').value.trim() || 'Usuario';
+    p.sex = document.getElementById('prof-sex').value;
+    p.height = parseFloat(document.getElementById('prof-height').value) || 170;
+    p.targetWeight = parseFloat(document.getElementById('prof-target-weight').value) || 70;
+    p.kcal = parseInt(document.getElementById('prof-kcal').value) || 2000;
+    p.prot = parseInt(document.getElementById('prof-prot').value) || 150;
+    p.carb = parseInt(document.getElementById('prof-carb').value) || 180;
+    p.fat = parseInt(document.getElementById('prof-fat').value) || 65;
+    saveState();
+    renderProfileSelect();
+    renderNutri();
+    renderProgress();
+    closeModal('modal-profile');
+    showToast('Perfil guardado');
+  }
+
+  function createNewProfile() {
+    const id = 'p_' + Date.now();
+    state.profiles.push({
+      id,
+      name: 'Javiera',
+      sex: 'F',
+      height: 162,
+      targetWeight: 58,
+      kcal: 1650,
+      prot: 120,
+      carb: 150,
+      fat: 55
+    });
+    state.activeProfileId = id;
+    if (!state.progressLogs[id]) state.progressLogs[id] = [];
+    saveState();
+    renderProfileSelect();
+    openProfileModal();
+    showToast('Nuevo perfil creado');
+  }
+
+  function exportProfileText() {
+    const p = getActiveProfile();
+    const logs = state.progressLogs[p.id] || [];
+    const lastWeight = logs.length ? `${logs[logs.length - 1].weight} kg` : 'Sin registro';
+    const text = `📋 *FICHA PRAGMAFIT - ${p.name.toUpperCase()}*\n` +
+      `• Altura: ${p.height} cm | Sexo: ${p.sex === 'M' ? 'Hombre' : 'Mujer'}\n` +
+      `• Peso actual: ${lastWeight} → Meta: ${p.targetWeight} kg\n` +
+      `• Objetivo diario: ${p.kcal} kcal\n` +
+      `• Macros: ${p.prot}g P | ${p.carb}g C | ${p.fat}g G`;
+    copyToClipboard(text, 'Ficha copiada para compartir');
+  }
+
+  /* ==================== GYM 3x1 ==================== */
+  function selectGymDay(idx) {
+    state.activeGymDay = idx;
+    saveState();
+    document.querySelectorAll('#gym-day-pills .pill').forEach((el, i) => {
+      el.classList.toggle('active', i === idx);
+    });
+    renderGym();
+  }
+
+  function renderGym() {
+    const day = state.routine[state.activeGymDay];
+    document.getElementById('gym-day-header').innerHTML = `
+      <div class="card-title">${day.dayName}</div>
+      <div class="muted">${day.focus}</div>
+    `;
+
+    const container = document.getElementById('gym-exercises-list');
+    container.innerHTML = day.exercises.map((ex, exIdx) => `
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">${exIdx + 1}. ${ex.name}</div>
+            <div class="muted">${ex.note}</div>
+          </div>
+          <span class="badge">${ex.sets.length}x${ex.targetReps}</span>
+        </div>
+        <div style="display:grid; grid-template-columns:34px 1fr 1fr 44px; gap:6px; text-align:center; font-size:0.72rem; color:var(--text-muted); font-weight:700;">
+          <span>SET</span><span>KG</span><span>REPS</span><span>OK</span>
+        </div>
+        ${ex.sets.map((s, sIdx) => `
+          <div class="set-row">
+            <span class="set-num">#${sIdx + 1}</span>
+            <input type="number" step="0.5" class="set-input" value="${s.w}"
+              onchange="updateSet(${exIdx}, ${sIdx}, 'w', this.value)" />
+            <input type="number" class="set-input" value="${s.r}"
+              onchange="updateSet(${exIdx}, ${sIdx}, 'r', this.value)" />
+            <button class="check-btn ${s.done ? 'done' : ''}"
+              onclick="toggleSetDone(${exIdx}, ${sIdx})">✓</button>
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+
+    updateLiveSessionStats();
+  }
+
+  function updateSet(exIdx, sIdx, field, val) {
+    const num = parseFloat(val) || 0;
+    state.routine[state.activeGymDay].exercises[exIdx].sets[sIdx][field] = num;
+    saveState();
+    updateLiveSessionStats();
+  }
+
+  function toggleSetDone(exIdx, sIdx) {
+    const set = state.routine[state.activeGymDay].exercises[exIdx].sets[sIdx];
+    set.done = !set.done;
+    saveState();
+    renderGym();
+    if (set.done) startTimer(90);
+  }
+
+  function updateLiveSessionStats() {
+    const day = state.routine[state.activeGymDay];
+    let doneEx = 0, doneSets = 0, totalReps = 0, totalVol = 0;
+
+    day.exercises.forEach(ex => {
+      const completed = ex.sets.filter(s => s.done);
+      if (completed.length === ex.sets.length && ex.sets.length > 0) doneEx++;
+      completed.forEach(s => {
+        doneSets++;
+        totalReps += s.r;
+        totalVol += (s.w * s.r);
+      });
+    });
+
+    document.getElementById('live-exercises').textContent = `${doneEx}/${day.exercises.length}`;
+    document.getElementById('live-sets').textContent = doneSets;
+    document.getElementById('live-reps').textContent = totalReps;
+    document.getElementById('live-vol').textContent = `${Math.round(totalVol)} kg`;
+  }
+
+  function finishWorkoutSession() {
+    const day = state.routine[state.activeGymDay];
+    let doneSets = 0, totalReps = 0, totalVol = 0;
+    day.exercises.forEach(ex => {
+      ex.sets.forEach(s => {
+        if (s.done) {
+          doneSets++;
+          totalReps += s.r;
+          totalVol += s.w * s.r;
+        }
+      });
+    });
+
+    if (doneSets === 0) {
+      showToast('Marca al menos 1 serie completada');
+      return;
+    }
+
+    state.gymHistory.unshift({
+      date: todayStr(),
+      profileId: state.activeProfileId,
+      dayName: day.dayName,
+      sets: doneSets,
+      reps: totalReps,
+      volume: Math.round(totalVol)
+    });
+
+    // Reiniciar checks para la próxima sesión manteniendo pesos/reps logrados
+    day.exercises.forEach(ex => ex.sets.forEach(s => s.done = false));
+    saveState();
+    renderGym();
+    showToast('Sesión guardada en historial');
+  }
+
+  function openExerciseModal() {
+    document.getElementById('modal-exercise').classList.add('open');
+  }
+
+  function saveNewExercise() {
+    const name = document.getElementById('ex-name').value.trim();
+    if (!name) return;
+    const count = parseInt(document.getElementById('ex-sets').value) || 3;
+    const targetReps = document.getElementById('ex-reps').value.trim() || '8-12';
+    const w = parseFloat(document.getElementById('ex-weight').value) || 0;
+    const note = document.getElementById('ex-note').value.trim() || 'Ejecución controlada.';
+
+    const sets = Array.from({ length: count }, () => ({ w, r: 10, done: false }));
+    state.routine[state.activeGymDay].exercises.push({
+      id: 'ex_' + Date.now(),
+      name,
+      targetReps,
+      note,
+      sets
+    });
+    saveState();
+    closeModal('modal-exercise');
+    renderGym();
+    showToast('Ejercicio agregado');
+  }
+
+  /* Temporizador con Web Audio API */
+  function playBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+    } catch (e) {}
+  }
+
+  function startTimer(sec) {
+    clearInterval(timerInterval);
+    timerSeconds = sec;
+    document.getElementById('timer-bar').classList.add('visible');
+    updateTimerUI();
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      updateTimerUI();
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval);
+        playBeep();
+        showToast('⏱ ¡Tiempo! Siguiente serie');
+        setTimeout(stopTimer, 1800);
+      }
+    }, 1000);
+  }
+
+  function adjustTimer(delta) {
+    timerSeconds = Math.max(5, timerSeconds + delta);
+    updateTimerUI();
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+    document.getElementById('timer-bar').classList.remove('visible');
+  }
+
+  function updateTimerUI() {
+    const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+    const s = String(timerSeconds % 60).padStart(2, '0');
+    document.getElementById('timer-display').textContent = `${m}:${s}`;
+  }
+
+  /* ==================== NUTRICIÓN ==================== */
+  function getNutriDayRecord(profileId, date) {
+    const key = `${profileId}_${date}`;
+    if (!state.nutriLogs[key]) {
+      state.nutriLogs[key] = { items: [], water: 0 };
+    }
+    return state.nutriLogs[key];
+  }
+
+  function renderNutri() {
+    const dateInput = document.getElementById('nutri-date');
+    if (!dateInput.value) dateInput.value = todayStr();
+    const date = dateInput.value;
+    const p = getActiveProfile();
+    const rec = getNutriDayRecord(p.id, date);
+
+    document.getElementById('nutri-profile-title').textContent = `Nutrición · ${p.name}`;
+    document.getElementById('nutri-goal-sub').textContent = `Meta: ${p.kcal} kcal (${p.prot}P / ${p.carb}C / ${p.fat}G)`;
+
+    let sumKcal = 0, sumProt = 0, sumCarb = 0, sumFat = 0;
+    rec.items.forEach(it => {
+      sumKcal += it.kcal;
+      sumProt += it.prot;
+      sumCarb += it.carb;
+      sumFat += it.fat;
+    });
+
+    document.getElementById('txt-kcal').textContent = `${Math.round(sumKcal)} / ${p.kcal}`;
+    document.getElementById('txt-prot').textContent = `${Math.round(sumProt)} / ${p.prot}g`;
+    document.getElementById('txt-carb').textContent = `${Math.round(sumCarb)} / ${p.carb}g`;
+    document.getElementById('txt-fat').textContent = `${Math.round(sumFat)} / ${p.fat}g`;
+
+    document.getElementById('bar-kcal').style.width = `${Math.min(100, (sumKcal / p.kcal) * 100)}%`;
+    document.getElementById('bar-prot').style.width = `${Math.min(100, (sumProt / p.prot) * 100)}%`;
+    document.getElementById('bar-carb').style.width = `${Math.min(100, (sumCarb / p.carb) * 100)}%`;
+    document.getElementById('bar-fat').style.width = `${Math.min(100, (sumFat / p.fat) * 100)}%`;
+
+    document.getElementById('water-val').textContent = rec.water;
+
+    // Select de productos
+    const sel = document.getElementById('nutri-product-select');
+    sel.innerHTML = state.products.map(pr =>
+      `<option value="${pr.id}">${pr.name} (${pr.kcal} kcal · ${pr.prot}g P)</option>`
+    ).join('');
+
+    // Logs del día
+    document.getElementById('nutri-log-count').textContent = `${rec.items.length} items`;
+    const logsList = document.getElementById('nutri-logs-list');
+    logsList.innerHTML = rec.items.length ? rec.items.map((it, idx) => `
+      <div class="list-item">
+        <div>
+          <strong>${it.name}</strong>
+          <div class="muted">${Math.round(it.kcal)} kcal · ${it.prot.toFixed(1)}P / ${it.carb.toFixed(1)}C / ${it.fat.toFixed(1)}G</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="removeNutriLog(${idx})">✕</button>
+      </div>
+    `).join('') : '<div class="muted">Sin alimentos registrados en esta fecha.</div>';
+
+    // Tabla de productos base
+    document.getElementById('products-table-list').innerHTML = state.products.map((pr, idx) => `
+      <div class="list-item">
+        <div>
+          <strong>${pr.name}</strong>
+          <div class="muted">${pr.kcal} kcal · ${pr.prot}P / ${pr.carb}C / ${pr.fat}G</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="deleteProduct(${idx})">🗑</button>
+      </div>
+    `).join('');
+  }
+
+  function addWater(ml) {
+    const p = getActiveProfile();
+    const date = document.getElementById('nutri-date').value || todayStr();
+    const rec = getNutriDayRecord(p.id, date);
+    rec.water = Math.max(0, rec.water + ml);
+    saveState();
+    renderNutri();
+  }
+
+  function logFoodFromProduct() {
+    const prodId = document.getElementById('nutri-product-select').value;
+    const qty = parseFloat(document.getElementById('nutri-qty').value) || 1;
+    const deduct = document.getElementById('nutri-deduct-pantry').checked;
+    const pr = state.products.find(x => x.id === prodId);
+    if (!pr) return;
+
+    const p = getActiveProfile();
+    const date = document.getElementById('nutri-date').value || todayStr();
+    const rec = getNutriDayRecord(p.id, date);
+
+    rec.items.push({
+      name: `${qty}x ${pr.name}`,
+      kcal: pr.kcal * qty,
+      prot: pr.prot * qty,
+      carb: pr.carb * qty,
+      fat: pr.fat * qty
+    });
+
+    if (deduct && pr.pantryId && pr.pantryStep > 0) {
+      const pan = state.pantry.find(x => x.id === pr.pantryId);
+      if (pan) {
+        pan.qty = Math.max(0, +(pan.qty - (pr.pantryStep * qty)).toFixed(2));
+      }
+    }
+
+    saveState();
+    renderNutri();
+    showToast('Alimento registrado');
+  }
+
+  function removeNutriLog(idx) {
+    const p = getActiveProfile();
+    const date = document.getElementById('nutri-date').value || todayStr();
+    const rec = getNutriDayRecord(p.id, date);
+    rec.items.splice(idx, 1);
+    saveState();
+    renderNutri();
+  }
+
+  function openProductModal() {
+    const sel = document.getElementById('prod-pantry-link');
+    sel.innerHTML = `<option value="">-- No descontar de despensa --</option>` +
+      state.pantry.map(pan => `<option value="${pan.id}">${pan.name} (${pan.unit})</option>`).join('');
+    document.getElementById('modal-product').classList.add('open');
+  }
+
+  function saveNewProduct() {
+    const name = document.getElementById('prod-name').value.trim();
+    if (!name) return;
+    state.products.push({
+      id: 'pr_' + Date.now(),
+      name,
+      kcal: parseFloat(document.getElementById('prod-kcal').value) || 0,
+      prot: parseFloat(document.getElementById('prod-prot').value) || 0,
+      carb: parseFloat(document.getElementById('prod-carb').value) || 0,
+      fat: parseFloat(document.getElementById('prod-fat').value) || 0,
+      pantryId: document.getElementById('prod-pantry-link').value,
+      pantryStep: 1
+    });
+    saveState();
+    closeModal('modal-product');
+    renderNutri();
+    showToast('Producto guardado');
+  }
+
+  function deleteProduct(idx) {
+    state.products.splice(idx, 1);
+    saveState();
+    renderNutri();
+  }
+
+  /* ==================== DESPENSA ==================== */
+  function renderPantry() {
+    const list = document.getElementById('pantry-list');
+    list.innerHTML = state.pantry.length ? state.pantry.map((item, idx) => {
+      const isLow = item.qty <= item.min;
+      return `
+        <div class="list-item">
+          <div>
+            <strong>${item.name}</strong>
+            <span class="badge ${isLow ? 'badge-warn' : 'badge-ok'}" style="margin-left:6px;">
+              ${item.qty} ${item.unit} ${isLow ? '· Bajo' : ''}
+            </span>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-ghost btn-sm" onclick="adjustPantry(${idx}, -1)">-</button>
+            <button class="btn btn-ghost btn-sm" onclick="adjustPantry(${idx}, 1)">+</button>
+            <button class="btn btn-ghost btn-sm" onclick="deletePantry(${idx})">🗑</button>
+          </div>
+        </div>
+      `;
+    }).join('') : '<div class="muted">Despensa vacía.</div>';
+  }
+
+  function adjustPantry(idx, delta) {
+    state.pantry[idx].qty = Math.max(0, +(state.pantry[idx].qty + delta).toFixed(2));
+    saveState();
+    renderPantry();
+  }
+
+  function deletePantry(idx) {
+    state.pantry.splice(idx, 1);
+    saveState();
+    renderPantry();
+  }
+
+  function openPantryModal() {
+    document.getElementById('modal-pantry').classList.add('open');
+  }
+
+  function savePantryItem() {
+    const name = document.getElementById('pan-name').value.trim();
+    if (!name) return;
+    state.pantry.push({
+      id: 'pan_' + Date.now(),
+      name,
+      qty: parseFloat(document.getElementById('pan-qty').value) || 0,
+      unit: document.getElementById('pan-unit').value.trim() || 'un',
+      min: parseFloat(document.getElementById('pan-min').value) || 1
+    });
+    saveState();
+    closeModal('modal-pantry');
+    renderPantry();
+    showToast('Agregado a despensa');
+  }
+
+  function exportPantryText(mode) {
+    if (mode === 'low') {
+      const lows = state.pantry.filter(x => x.qty <= x.min);
+      const txt = lows.length
+        ? `🛒 *LISTA DE COMPRAS (PRAGMAFIT)*\n` + lows.map(x => `• ${x.name} (quedan ${x.qty} ${x.unit})`).join('\n')
+        : '✅ No hay faltantes en despensa.';
+      copyToClipboard(txt, 'Lista de faltantes copiada');
+    } else {
+      const txt = `📦 *INVENTARIO DESPENSA (PRAGMAFIT)*\n` +
+        state.pantry.map(x => `• ${x.name}: ${x.qty} ${x.unit}`).join('\n');
+      copyToClipboard(txt, 'Inventario copiado a texto');
+    }
+  }
+
+  /* ==================== RECETAS Y MENÚ ==================== */
+  function checkRecipeAvailability(rec) {
+    let canCook = true;
+    const details = rec.ingredients.map(ing => {
+      const pan = state.pantry.find(x => x.id === ing.pantryId);
+      if (!pan) return { name: 'Ingrediente eliminado', ok: false };
+      const ok = pan.qty >= ing.qty;
+      if (!ok) canCook = false;
+      return { name: `${pan.name} (${ing.qty} ${pan.unit})`, ok };
+    });
+    return { canCook, details };
+  }
+
+  function renderRecipes() {
+    const list = document.getElementById('recipes-list');
+    list.innerHTML = state.recipes.map((rec, idx) => {
+      const status = checkRecipeAvailability(rec);
+      return `
+        <div class="card" style="background-color:var(--surface-alt); box-shadow:none;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">${rec.name}</div>
+              <div class="muted">Rinde <strong>${rec.servings} platos</strong> · ${rec.kcal} kcal/plato (${rec.prot}P / ${rec.carb}C / ${rec.fat}G)</div>
+            </div>
+            <span class="badge ${status.canCook ? 'badge-ok' : 'badge-warn'}">
+              ${status.canCook ? 'Disponible' : 'Falta stock'}
+            </span>
+          </div>
+          <div class="muted" style="margin-bottom:10px;">
+            ${status.details.map(d => `<span style="margin-right:8px;">${d.ok ? '✅' : '⚠️'} ${d.name}</span>`).join('')}
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-sm" style="flex:1;" onclick="openServeModal(${idx})">🍽 Cocinar y Repartir Platos</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteRecipe(${idx})">🗑</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openRecipeModal() {
+    document.getElementById('rec-ing-builder').innerHTML = '';
+    addRecipeIngRow();
+    document.getElementById('modal-recipe').classList.add('open');
+  }
+
+  function addRecipeIngRow() {
+    const div = document.createElement('div');
+    div.style.cssText = 'display:grid; grid-template-columns:2fr 1fr; gap:6px; margin-top:6px;';
+    div.innerHTML = `
+      <select class="rec-ing-sel">
+        ${state.pantry.map(p => `<option value="${p.id}">${p.name} (${p.unit})</option>`).join('')}
+      </select>
+      <input type="number" class="rec-ing-qty" step="0.1" value="1" placeholder="Cant." />
+    `;
+    document.getElementById('rec-ing-builder').appendChild(div);
+  }
+
+  function saveRecipe() {
+    const name = document.getElementById('rec-name').value.trim();
+    if (!name) return;
+    const ingSels = document.querySelectorAll('.rec-ing-sel');
+    const ingQtys = document.querySelectorAll('.rec-ing-qty');
+    const ingredients = [];
+    ingSels.forEach((sel, i) => {
+      const qty = parseFloat(ingQtys[i].value) || 0;
+      if (sel.value && qty > 0) ingredients.push({ pantryId: sel.value, qty });
+    });
+
+    state.recipes.push({
+      id: 'rec_' + Date.now(),
+      name,
+      servings: parseInt(document.getElementById('rec-servings').value) || 2,
+      kcal: parseFloat(document.getElementById('rec-kcal').value) || 450,
+      prot: parseFloat(document.getElementById('rec-prot').value) || 35,
+      carb: parseFloat(document.getElementById('rec-carb').value) || 40,
+      fat: parseFloat(document.getElementById('rec-fat').value) || 12,
+      ingredients
+    });
+    saveState();
+    closeModal('modal-recipe');
+    renderRecipes();
+    showToast('Receta guardada');
+  }
+
+  function deleteRecipe(idx) {
+    state.recipes.splice(idx, 1);
+    saveState();
+    renderRecipes();
+  }
+
+  function openServeModal(recIdx) {
+    activeRecipeToServe = state.recipes[recIdx];
+    document.getElementById('serve-title').textContent = `Servir: ${activeRecipeToServe.name}`;
+    const list = document.getElementById('serve-profiles-list');
+    list.innerHTML = state.profiles.map(p => `
+      <div class="list-item">
+        <div>
+          <strong>${p.name}</strong>
+          <div class="muted">Meta: ${p.kcal} kcal · ${p.prot}g P</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <input type="number" class="serve-qty" data-pid="${p.id}" step="0.5" min="0"
+            value="${p.id === state.activeProfileId ? 1 : 0}" style="width:72px; text-align:center;" />
+          <span class="muted">platos</span>
+        </div>
+      </div>
+    `).join('');
+    document.getElementById('modal-serve').classList.add('open');
+  }
+
+  function confirmServeRecipe() {
+    if (!activeRecipeToServe) return;
+    const date = document.getElementById('nutri-date').value || todayStr();
+    const inputs = document.querySelectorAll('.serve-qty');
+    let totalServed = 0;
+
+    inputs.forEach(inp => {
+      const plates = parseFloat(inp.value) || 0;
+      if (plates > 0) {
+        totalServed += plates;
+        const rec = getNutriDayRecord(inp.dataset.pid, date);
+        rec.items.push({
+          name: `${plates} plato(s) ${activeRecipeToServe.name}`,
+          kcal: activeRecipeToServe.kcal * plates,
+          prot: activeRecipeToServe.prot * plates,
+          carb: activeRecipeToServe.carb * plates,
+          fat: activeRecipeToServe.fat * plates
+        });
+      }
+    });
+
+    if (totalServed > 0) {
+      const ratio = totalServed / (activeRecipeToServe.servings || 1);
+      activeRecipeToServe.ingredients.forEach(ing => {
+        const pan = state.pantry.find(x => x.id === ing.pantryId);
+        if (pan) {
+          pan.qty = Math.max(0, +(pan.qty - ing.qty * ratio).toFixed(2));
+        }
+      });
+    }
+
+    saveState();
+    closeModal('modal-serve');
+    renderRecipes();
+    showToast('Platos registrados y despensa actualizada');
+  }
+
+  /* ==================== PROGRESO Y US NAVY ==================== */
+  function renderProgress() {
+    const p = getActiveProfile();
+    document.getElementById('progress-target-badge').textContent = `Meta: ${p.targetWeight} kg`;
+    document.getElementById('navy-hip-wrap').style.display = p.sex === 'F' ? 'block' : 'none';
+
+    const logs = state.progressLogs[p.id] || [];
+    drawLineChart('chart-weight', logs.map(l => ({ label: l.date.slice(5), val: l.weight })), '#E63946');
+    const bfLogs = logs.filter(l => l.bf !== null && !isNaN(l.bf));
+    drawLineChart('chart-bf', bfLogs.map(l => ({ label: l.date.slice(5), val: l.bf })), '#2ec4b6');
+
+    document.getElementById('progress-history-list').innerHTML = [...logs].reverse().slice(0, 8).map((l, rIdx) => {
+      const realIdx = logs.length - 1 - rIdx;
+      return `
+        <div class="list-item">
+          <div>
+            <strong>${l.date}</strong> · ${l.weight} kg ${l.bf ? `· ${l.bf}% grasa` : ''}
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="deleteProgressEntry(${realIdx})">✕</button>
+        </div>
+      `;
+    }).join('');
+
+    // Historial Gym
+    const sessions = state.gymHistory.filter(s => s.profileId === p.id);
+    document.getElementById('gym-sessions-count').textContent = `${sessions.length} sesiones`;
+    document.getElementById('gym-history-list').innerHTML = sessions.length
+      ? sessions.slice(0, 10).map(s => `
+          <div class="list-item">
+            <div>
+              <strong>${s.dayName}</strong>
+              <div class="muted">${s.date} · ${s.sets} series · ${s.reps} reps · ${s.volume} kg movidos</div>
+            </div>
+          </div>
+        `).join('')
+      : '<div class="muted">Aún no hay sesiones guardadas para este perfil.</div>';
+  }
+
+  function saveProgressEntry() {
+    const w = parseFloat(document.getElementById('prog-weight').value);
+    const bfRaw = document.getElementById('prog-bf').value;
+    const bf = bfRaw !== '' ? parseFloat(bfRaw) : null;
+    if (!w) {
+      showToast('Ingresa tu peso actual');
+      return;
+    }
+    const p = getActiveProfile();
+    if (!state.progressLogs[p.id]) state.progressLogs[p.id] = [];
+    state.progressLogs[p.id].push({ date: todayStr(), weight: w, bf });
+    saveState();
+    document.getElementById('prog-weight').value = '';
+    document.getElementById('prog-bf').value = '';
+    renderProgress();
+    showToast('Medición registrada');
+  }
+
+  function deleteProgressEntry(idx) {
+    const p = getActiveProfile();
+    state.progressLogs[p.id].splice(idx, 1);
+    saveState();
+    renderProgress();
+  }
+
+  function calculateUSNavy() {
+    const p = getActiveProfile();
+    const neck = parseFloat(document.getElementById('navy-neck').value);
+    const waist = parseFloat(document.getElementById('navy-waist').value);
+    const hip = parseFloat(document.getElementById('navy-hip').value);
+    const h = p.height;
+
+    if (!neck || !waist || (p.sex === 'F' && !hip)) {
+      showToast('Completa las medidas en cm');
+      return;
+    }
+
+    let bf = 0;
+    if (p.sex === 'M') {
+      bf = 495 / (1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(h)) - 450;
+    } else {
+      bf = 495 / (1.29579 - 0.35004 * Math.log10(waist + hip - neck) + 0.22100 * Math.log10(h)) - 450;
+    }
+
+    const cleanBf = Math.max(3, Math.min(60, +bf.toFixed(1)));
+    document.getElementById('navy-result').textContent = `Resultado estimado: ${cleanBf}% de grasa corporal`;
+    document.getElementById('prog-bf').value = cleanBf;
+    showToast(`% Grasa: ${cleanBf}% listo para guardar`);
+  }
+
+  function drawLineChart(svgId, points, color) {
+    const svg = document.getElementById(svgId);
+    if (points.length === 0) {
+      svg.innerHTML = `<text x="160" y="75" text-anchor="middle" fill="#9e9ea7" font-size="12">Sin datos suficientes</text>`;
+      return;
+    }
+    const vals = points.map(p => p.val);
+    const min = Math.min(...vals) - 1;
+    const max = Math.max(...vals) + 1;
+    const padX = 28, padY = 22, w = 320 - padX * 2, h = 140 - padY * 2;
+
+    const coords = points.map((pt, i) => {
+      const x = points.length === 1 ? 160 : padX + (i / (points.length - 1)) * w;
+      const y = padY + h - ((pt.val - min) / (max - min || 1)) * h;
+      return { x, y, val: pt.val, label: pt.label };
+    });
+
+    const poly = coords.map(c => `${c.x},${c.y}`).join(' ');
+    svg.innerHTML = `
+      <polyline fill="none" stroke="${color}" stroke-width="3" points="${poly}" />
+      ${coords.map(c => `
+        <circle cx="${c.x}" cy="${c.y}" r="4" fill="${color}" />
+        <text x="${c.x}" y="${c.y - 8}" text-anchor="middle" fill="#FAFAFA" font-size="10" font-weight="bold">${c.val}</text>
+        <text x="${c.x}" y="132" text-anchor="middle" fill="#9e9ea7" font-size="9">${c.label}</text>
+      `).join('')}
+    `;
+  }
+
+  /* ==================== UTILIDADES Y RESPALDO ==================== */
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function copyToClipboard(text, toastMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(toastMsg));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(toastMsg);
+    }
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pragmafit_respaldo_${todayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        state = { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
+        saveState();
+        renderProfileSelect();
+        renderGym();
+        showToast('Respaldo restaurado');
+      } catch (err) {
+        showToast('Archivo JSON inválido');
       }
     };
+    reader.readAsText(file);
+  }
 
-    const DEFAULT_PRODUCTS = [
-      { id: 'p_pollo', name: 'Pechuga de pollo', baseType: '100g', unitLabel: 'g', kcal: 165, p: 31, c: 0, f: 3.6, category: 'Proteínas' },
-      { id: 'p_atun', name: 'Atún en lata al agua', baseType: '1u', unitLabel: 'lata', kcal: 110, p: 24, c: 0, f: 1, category: 'Proteínas' },
-      { id: 'p_huevo', name: 'Huevo entero', baseType: '1u', unitLabel: 'unid', kcal: 72, p: 6.3, c: 0.4, f: 5, category: 'Proteínas' },
-      { id: 'p_arroz', name: 'Arroz blanco crudo', baseType: '100g', unitLabel: 'g', kcal: 360, p: 7, c: 80, f: 0.6, category: 'Carbohidratos' },
-      { id: 'p_fideos', name: 'Fideos / pasta cruda', baseType: '100g', unitLabel: 'g', kcal: 355, p: 12, c: 71, f: 1.5, category: 'Carbohidratos' },
-      { id: 'p_yogurt', name: 'Yogurt proteína Colun', baseType: '1u', unitLabel: 'unid', kcal: 110, p: 15, c: 10, f: 1, category: 'Lácteos' },
-      { id: 'p_leche', name: 'Leche cultivada', baseType: '100g', unitLabel: 'ml', kcal: 60, p: 3, c: 9, f: 1.2, category: 'Lácteos' },
-      { id: 'p_tomate', name: 'Tomate', baseType: '100g', unitLabel: 'g', kcal: 18, p: 0.9, c: 3.9, f: 0.2, category: 'Verduras' },
-      { id: 'p_aceite', name: 'Aceite de oliva', baseType: '100g', unitLabel: 'ml', kcal: 884, p: 0, c: 0, f: 100, category: 'Grasas' },
-      { id: 'p_avena', name: 'Avena', baseType: '100g', unitLabel: 'g', kcal: 380, p: 13, c: 66, f: 7, category: 'Carbohidratos' },
-      { id: 'p_pan', name: 'Pan marraqueta / molde', baseType: '1u', unitLabel: 'unid', kcal: 240, p: 8, c: 48, f: 2, category: 'Carbohidratos' },
-      { id: 'p_quesillo', name: 'Quesillo', baseType: '100g', unitLabel: 'g', kcal: 115, p: 14, c: 3, f: 5, category: 'Lácteos' }
-    ];
+  // Inicialización
+  renderProfileSelect();
+  selectGymDay(state.activeGymDay || 0);
 
-    const DEFAULT_PANTRY = [
-      { productId: 'p_pollo', stock: 1200, minStock: 500 },
-      { productId: 'p_atun', stock: 4, minStock: 2 },
-      { productId: 'p_huevo', stock: 12, minStock: 6 },
-      { productId: 'p_arroz', stock: 1000, minStock: 300 },
-      { productId: 'p_fideos', stock: 500, minStock: 200 },
-      { productId: 'p_yogurt', stock: 4, minStock: 2 },
-      { productId: 'p_tomate', stock: 400, minStock: 200 },
-      { productId: 'p_aceite', stock: 500, minStock: 100 },
-      { productId: 'p_avena', stock: 600, minStock: 200 }
-    ];
-
-    const DEFAULT_RECIPES = [
-      {
-        id: 'rec_pollo_arroz',
-        name: 'Pollo Teriyaki con Arroz y Verduras',
-        servings: 2,
-        notes: 'Saltear el pollo en cubos con aceite de oliva, servir sobre arroz cocido y tomate fresco.',
-        ingredients: [
-          { productId: 'p_pollo', qty: 400 },
-          { productId: 'p_arroz', qty: 160 },
-          { productId: 'p_tomate', qty: 200 },
-          { productId: 'p_aceite', qty: 15 }
-        ]
-      },
-      {
-        id: 'rec_pasta_atun',
-        name: 'Pasta con Atún y Salsa de Yogurt',
-        servings: 2,
-        notes: 'Cocer los fideos, mezclar con atún drenado, yogurt proteína (como salsa cremosa) y tomate picado.',
-        ingredients: [
-          { productId: 'p_fideos', qty: 160 },
-          { productId: 'p_atun', qty: 2 },
-          { productId: 'p_yogurt', qty: 1 },
-          { productId: 'p_tomate', qty: 150 }
-        ]
-      }
-    ];
-
-    function createProfileObj(overrides = {}) {
-      return {
-        id: 'prof_' + Date.now() + Math.random().toString(16).slice(2, 5),
-        name: 'Nuevo Perfil',
-        sex: 'male', // 'male' | 'female'
-        age: 27,
-        height: 170,
-        currentWeight: 70,
-        targetWeight: 65,
-        targetBodyFat: 15,
-        activityNote: 'Entrenamiento 3x1 + trabajo activo',
-        goals: { kcal: 2000, protein: 140, carbs: 200, fat: 65, water: 2500 },
-        routine: clone(DEFAULT_ROUTINE_3X1),
-        workoutDrafts: {},
-        workoutHistory: [],
-        nutrition: {}, // { 'YYYY-MM-DD': { water: 0, items: [] } }
-        progressLog: [], // [{ id, date, weight, bodyFat }]
-        ...overrides
-      };
-    }
-
-    function getDefaultState() {
-      const diego = createProfileObj({
-        id: 'prof_diego',
-        name: 'Diego',
-        sex: 'male',
-        age: 27,
-        height: 185,
-        currentWeight: 115,
-        targetWeight: 100,
-        targetBodyFat: 15,
-        activityNote: 'Rutina 3x1 en casa + caminatas + objetivo combate/MMA',
-        goals: { kcal: 2100, protein: 180, carbs: 160, fat: 80, water: 3000 },
-        progressLog: [
-          { id: 'pl_init', date: getTodayStr(), weight: 115, bodyFat: null }
-        ]
-      });
-
-      return {
-        activeProfileId: diego.id,
-        profiles: [diego],
-        products: clone(DEFAULT_PRODUCTS),
-        pantry: clone(DEFAULT_PANTRY),
-        recipes: clone(DEFAULT_RECIPES),
-        dailyMenu: {
-          Desayuno: '',
-          Almuerzo: 'Pollo Teriyaki con Arroz y Verduras',
-          'Once/Cena': 'Pasta con Atún y Salsa de Yogurt',
-          Snack: 'Yogurt proteína Colun'
-        }
-      };
-    }
-
-    let state = loadState();
-    let activeTab = 'gym';
-    let selectedDayId = 'day1';
-    let selectedNutriDate = getTodayStr();
-    let nutriSubTab = 'daily'; // 'daily' | 'products'
-    let expandedNotes = {};
-    let expandedHistory = {};
-    let recipeDraftIngredients = [];
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
-        const parsed = JSON.parse(raw);
-        if (!parsed.profiles || parsed.profiles.length === 0) return getDefaultState();
-        return { ...getDefaultState(), ...parsed };
-      } catch (e) {
-        console.error('Error leyendo localStorage:', e);
-        return getDefaultState();
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('Error guardando estado:', e);
-        showToast('Error al guardar en almacenamiento local', 'error');
-      }
-    }
-
-    function getActiveProfile() {
-      let p = state.profiles.find(x => x.id === state.activeProfileId);
-      if (!p) {
-        p = state.profiles[0];
-        state.activeProfileId = p.id;
-      }
-      return p;
-    }
-
-    function getProductById(id) {
-      return state.products.find(p => p.id === id);
-    }
-
-    function calcProductMacros(product, qty) {
-      if (!product) return { kcal: 0, p: 0, c: 0, f: 0 };
-      const factor = product.baseType === '100g' ? (qty / 100) : qty;
-      return {
-        kcal: product.kcal * factor,
-        p: product.p * factor,
-        c: product.c * factor,
-        f: product.f * factor
-      };
-    }
-
-    // =========================================================================
-    // 2. UTILIDADES UI (TOASTS, CLIPBOARD, MODALES, TEMPORIZADOR)
-    // =========================================================================
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-    }
-
-    function showToast(msg, type = 'success') {
-      const container = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      const border = type === 'error' ? 'border-coral' : (type === 'warn' ? 'border-amberWarn' : 'border-emeraldOk');
-      const dot = type === 'error' ? 'bg-coral' : (type === 'warn' ? 'bg-amberWarn' : 'bg-emeraldOk');
-      el.className = `pointer-events-auto bg-surface2/95 backdrop-blur-md border ${border} text-offwhite px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm font-medium animate-fade`;
-      el.innerHTML = `<span class="w-2 h-2 rounded-full ${dot} shrink-0"></span><span>${escapeHtml(msg)}</span>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.2s';
-        setTimeout(() => el.remove(), 220);
-      }, 2600);
-    }
-
-    function copyTextToClipboard(text, successMsg = 'Copiado al portapapeles') {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast(successMsg, 'success');
-      } catch (err) {
-        showToast('No se pudo copiar automáticamente', 'error');
-      }
-    }
-
-    function openModal(html) {
-      document.getElementById('modalContent').innerHTML = html;
-      document.getElementById('modalOverlay').classList.remove('hidden');
-    }
-
-    function closeModal() {
-      document.getElementById('modalOverlay').classList.add('hidden');
-    }
-
-    document.getElementById('modalOverlay').addEventListener('click', (e) => {
-      if (e.target.id === 'modalOverlay') closeModal();
+  // Registro Service Worker PWA
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
-
-    // --- Temporizador de Descanso (Web Audio API) ---
-    let timerSeconds = 90;
-    let timerDefault = 90;
-    let timerInterval = null;
-
-    function formatTime(sec) {
-      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-    }
-
-    function updateTimerUI() {
-      const f = formatTime(timerSeconds);
-      document.getElementById('headerTimerDisplay').textContent = f;
-      document.getElementById('timerBigDisplay').textContent = f;
-      document.getElementById('timerToggleBtn').textContent = timerInterval ? 'Pausar' : 'Iniciar';
-    }
-
-    function toggleTimerPanel() {
-      document.getElementById('timerPanel').classList.toggle('hidden');
-    }
-
-    function setTimerPreset(sec) {
-      timerDefault = sec;
-      timerSeconds = sec;
-      stopTimer();
-      startTimer();
-    }
-
-    function startTimer() {
-      if (timerInterval) return;
-      if (timerSeconds <= 0) timerSeconds = timerDefault;
-      timerInterval = setInterval(() => {
-        timerSeconds--;
-        updateTimerUI();
-        if (timerSeconds <= 0) {
-          stopTimer();
-          playBeep();
-          showToast('¡Descanso terminado! A la siguiente serie.', 'success');
-        }
-      }, 1000);
-      updateTimerUI();
-    }
-
-    function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-      updateTimerUI();
-    }
-
-    function toggleTimerRun() {
-      if (timerInterval) stopTimer();
-      else startTimer();
-    }
-
-    function resetTimer() {
-      stopTimer();
-      timerSeconds = timerDefault;
-      updateTimerUI();
-    }
-
-    function playBeep() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        [0, 0.18, 0.36].forEach(offset => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(880, now + offset);
-          gain.gain.setValueAtTime(0.08, now + offset);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + offset);
-          osc.stop(now + offset + 0.15);
-        });
-      } catch (e) {}
-    }
-
-    // =========================================================================
-    // 3. SISTEMA MULTI-PERFIL Y EXPORTACIÓN DE PERFIL
-    // =========================================================================
-    function renderProfileSelector() {
-      const sel = document.getElementById('profileQuickSelect');
-      sel.innerHTML = state.profiles.map(p =>
-        `<option value="${p.id}" ${p.id === state.activeProfileId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
-      ).join('');
-    }
-
-    function switchProfile(profileId) {
-      state.activeProfileId = profileId;
-      saveState();
-      const prof = getActiveProfile();
-      showToast(`Perfil activo: ${prof.name}`, 'success');
-      render();
-    }
-
-    function buildProfileExportText(profile) {
-      const lastWeightEntry = [...profile.progressLog].reverse().find(e => e.weight != null);
-      const lastFatEntry = [...profile.progressLog].reverse().find(e => e.bodyFat != null);
-      const currentW = lastWeightEntry ? lastWeightEntry.weight : profile.currentWeight;
-      const currentBF = lastFatEntry ? `${lastFatEntry.bodyFat}%` : 'Sin registro';
-      const sexLabel = profile.sex === 'female' ? 'Mujer' : 'Hombre';
-
-      return [
-        `🔥 *PERFIL Y OBJETIVOS — ${profile.name.toUpperCase()}*`,
-        `━━━━━━━━━━━━━━━━━━`,
-        `👤 *Datos Personales:*`,
-        `• Sexo: ${sexLabel} | Edad: ${profile.age} años | Altura: ${profile.height} cm`,
-        `• Peso actual: ${currentW} kg → Meta: ${profile.targetWeight} kg`,
-        `• % Grasa actual: ${currentBF} → Meta: ${profile.targetBodyFat}%`,
-        profile.activityNote ? `• Notas: ${profile.activityNote}` : null,
-        ``,
-        `🎯 *Metas Diarias:*`,
-        `• Calorías: ${profile.goals.kcal} kcal`,
-        `• Proteína: ${profile.goals.protein} g`,
-        `• Carbohidratos: ${profile.goals.carbs} g`,
-        `• Grasas: ${profile.goals.fat} g`,
-        `• Agua: ${profile.goals.water} ml`,
-        `━━━━━━━━━━━━━━━━━━`,
-        `_Exportado desde MODO COMBATE · V2_`
-      ].filter(Boolean).join('\n');
-    }
-
-    function openExportTextModal(title, text) {
-      openModal(`
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-base text-offwhite">${escapeHtml(title)}</h3>
-            <button onclick="closeModal()" class="text-muted hover:text-offwhite p-1">✕</button>
-          </div>
-          <textarea id="exportTextArea" readonly rows="12"
-            class="w-full bg-carbon border border-borderSubtle rounded-xl p-3 text-xs text-offwhite font-mono leading-relaxed focus:outline-none">${escapeHtml(text)}</textarea>
-          <div class="flex gap-2">
-            <button onclick="copyTextToClipboard(document.getElementById('exportTextArea').value, 'Texto copiado para WhatsApp')"
-              class="flex-1 py-3 rounded-xl bg-coral hover:bg-coralHover text-white font-display font-bold text-sm">
-              Copiar Texto (1 clic)
-            </button>
-            <button onclick="closeModal()" class="px-4 py-3 rounded-xl bg-surface2 border border-borderSubtle text-muted text-sm font-semibold">
-              Cerrar
-            </button>
-          </div>
-        </div>
-      `);
-    }
-
-    function openProfilesModal() {
-      const listHtml = state.profiles.map(p => `
-        <div class="p-3 rounded-xl bg-surface2 border ${p.id === state.activeProfileId ? 'border-coral' : 'border-borderSubtle'} flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="font-display font-bold text-sm text-offwhite truncate">${escapeHtml(p.name)}</span>
-              ${p.id === state.activeProfileId ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-coral/20 text-coral font-semibold">Activo</span>' : ''}
-            </div>
-            <div class="text-[11px] text-muted num mt-0.5">
-              ${p.goals.kcal} kcal · ${p.goals.protein}P · Meta ${p.targetWeight}kg
-            </div>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="openExportTextModal('Perfil: ${escapeHtml(p.name)}', buildProfileExportText(state.profiles.find(x=>x.id==='${p.id}')))"
-              class="px-2 py-1.5 rounded-lg bg-carbon border border-borderSubtle text-[11px] text-emeraldOk hover:border-emeraldOk font-semibold">
-              Exportar
-            </button>
-            <button onclick="openProfileFormModal('${p.id}')"
-              class="px-2 py-1.5 rounded-lg bg-carbon border border-borderSubtle text-[11px] text-offwhite hover:border-coral font-semibold">
-              Editar
-            </button>
-            ${state.profiles.length > 1 ? `
-              <button onclick="deleteProfile('${p.id}')" class="p-1.5 rounded-lg text-muted hover:text-coral" title="Eliminar perfil">✕</button>
-            ` : ''}
-          </div>
-        </div>
-      `).join('');
-
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-lg text-offwhite">Perfiles</h3>
-            <button onclick="closeModal()" class="text-muted hover:text-offwhite p-1">✕</button>
-          </div>
-          <div class="space-y-2">${listHtml}</div>
-          <button onclick="openProfileFormModal(null)" class="w-full py-3 rounded-xl bg-coral hover:bg-coralHover text-white font-display font-bold text-sm">
-            + Agregar Nuevo Perfil
-          </button>
-        </div>
-      `);
-    }
-
-    function openProfileFormModal(profileId) {
-      const isEdit = !!profileId;
-      const p = isEdit ? state.profiles.find(x => x.id === profileId) : createProfileObj({ name: '' });
-
-      openModal(`
-        <form onsubmit="saveProfileForm(event, '${isEdit ? p.id : ''}')" class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-base text-offwhite">${isEdit ? 'Editar Perfil' : 'Nuevo Perfil'}</h3>
-            <button type="button" onclick="openProfilesModal()" class="text-xs text-muted hover:text-offwhite">← Volver</button>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="col-span-2">
-              <label class="text-[11px] text-muted block mb-1">Nombre</label>
-              <input id="pfName" type="text" required value="${escapeHtml(p.name)}" placeholder="Ej: Camila" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-sm text-offwhite focus:border-coral focus:outline-none" />
-            </div>
-            <div>
-              <label class="text-[11px] text-muted block mb-1">Sexo (US Navy)</label>
-              <select id="pfSex" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-sm text-offwhite focus:border-coral focus:outline-none">
-                <option value="male" ${p.sex === 'male' ? 'selected' : ''}>Hombre</option>
-                <option value="female" ${p.sex === 'female' ? 'selected' : ''}>Mujer</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-[11px] text-muted block mb-1">Edad</label>
-              <input id="pfAge" type="number" value="${p.age}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-sm num text-offwhite focus:border-coral focus:outline-none" />
-            </div>
-            <div>
-              <label class="text-[11px] text-muted block mb-1">Altura (cm)</label>
-              <input id="pfHeight" type="number" value="${p.height}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-sm num text-offwhite focus:border-coral focus:outline-none" />
-            </div>
-            <div>
-              <label class="text-[11px] text-muted block mb-1">Peso actual (kg)</label>
-              <input id="pfWeight" type="number" step="0.1" value="${p.currentWeight}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-sm num text-offwhite focus:border-coral focus:outline-none" />
-            </div>
-            <div>
-              <label class="text-[11px] text-emeraldOk block mb-1">Peso meta (kg)</label>
-              <input id="pfTargetW" type="number" step="0.1" value="${p.targetWeight}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-sm num text-offwhite focus:border-coral focus:outline-none" />
-            </div>
-            <div>
-              <label class="text-[11px] text-emeraldOk block mb-1">% Grasa meta</label>
-              <input id="pfTargetBF" type="number" step="0.5" value="${p.targetBodyFat}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-sm num text-offwhite focus:border-coral focus:outline-none" />
-            </div>
-          </div>
-
-          <div class="pt-2 border-t border-borderSubtle">
-            <div class="text-xs font-display font-bold text-offwhite mb-2">Metas Diarias</div>
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="text-[10px] text-muted block mb-1">Kcal</label>
-                <input id="pfKcal" type="number" value="${p.goals.kcal}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-sm num text-offwhite" />
-              </div>
-              <div>
-                <label class="text-[10px] text-coral font-semibold block mb-1">Proteína (g)</label>
-                <input id="pfProt" type="number" value="${p.goals.protein}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-sm num text-offwhite" />
-              </div>
-              <div>
-                <label class="text-[10px] text-muted block mb-1">Carbos (g)</label>
-                <input id="pfCarb" type="number" value="${p.goals.carbs}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-sm num text-offwhite" />
-              </div>
-              <div>
-                <label class="text-[10px] text-muted block mb-1">Grasas (g)</label>
-                <input id="pfFat" type="number" value="${p.goals.fat}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-sm num text-offwhite" />
-              </div>
-              <div class="col-span-2">
-                <label class="text-[10px] text-muted block mb-1">Agua (ml)</label>
-                <input id="pfWater" type="number" step="100" value="${p.goals.water}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-sm num text-offwhite" />
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="text-[11px] text-muted block mb-1">Notas / Nivel de actividad</label>
-            <input id="pfNotes" type="text" value="${escapeHtml(p.activityNote)}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-xs text-offwhite" />
-          </div>
-
-          <button type="submit" class="w-full py-3 rounded-xl bg-coral hover:bg-coralHover text-white font-display font-bold text-sm">
-            ${isEdit ? 'Guardar Cambios' : 'Crear Perfil'}
-          </button>
-        </form>
-      `);
-    }
-
-    function saveProfileForm(e, editId) {
-      e.preventDefault();
-      const data = {
-        name: document.getElementById('pfName').value.trim(),
-        sex: document.getElementById('pfSex').value,
-        age: parseInt(document.getElementById('pfAge').value, 10) || 25,
-        height: parseFloat(document.getElementById('pfHeight').value) || 170,
-        currentWeight: parseFloat(document.getElementById('pfWeight').value) || 70,
-        targetWeight: parseFloat(document.getElementById('pfTargetW').value) || 65,
-        targetBodyFat: parseFloat(document.getElementById('pfTargetBF').value) || 15,
-        activityNote: document.getElementById('pfNotes').value.trim(),
-        goals: {
-          kcal: parseInt(document.getElementById('pfKcal').value, 10) || 2000,
-          protein: parseInt(document.getElementById('pfProt').value, 10) || 140,
-          carbs: parseInt(document.getElementById('pfCarb').value, 10) || 200,
-          fat: parseInt(document.getElementById('pfFat').value, 10) || 65,
-          water: parseInt(document.getElementById('pfWater').value, 10) || 2500
-        }
-      };
-
-      if (!data.name) return;
-
-      if (editId) {
-        const idx = state.profiles.findIndex(p => p.id === editId);
-        if (idx >= 0) {
-          state.profiles[idx] = { ...state.profiles[idx], ...data };
-        }
-        showToast(`Perfil ${data.name} actualizado`, 'success');
-      } else {
-        const newProf = createProfileObj({
-          ...data,
-          progressLog: [{ id: 'pl_' + Date.now(), date: getTodayStr(), weight: data.currentWeight, bodyFat: null }]
-        });
-        state.profiles.push(newProf);
-        state.activeProfileId = newProf.id;
-        showToast(`Perfil ${data.name} creado y activado`, 'success');
-      }
-      saveState();
-      closeModal();
-      render();
-    }
-
-    function deleteProfile(profileId) {
-      if (state.profiles.length <= 1) return;
-      state.profiles = state.profiles.filter(p => p.id !== profileId);
-      if (state.activeProfileId === profileId) {
-        state.activeProfileId = state.profiles[0].id;
-      }
-      saveState();
-      showToast('Perfil eliminado', 'warn');
-      openProfilesModal();
-      render();
-    }
-
-    // =========================================================================
-    // 4. NAVEGACIÓN PRINCIPAL
-    // =========================================================================
-    function applyThemeForTab(tab) {
-      const isNutriTheme = ['nutri', 'pantry', 'recipes'].includes(tab);
-      document.documentElement.setAttribute('data-theme', isNutriTheme ? 'nutri' : 'gym');
-    }
-
-    function switchTab(tab) {
-      activeTab = tab;
-      applyThemeForTab(tab);
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.remove('text-coral');
-        b.classList.add('text-muted');
-      });
-      const btn = document.getElementById(`nav-${tab}`);
-      if (btn) {
-        btn.classList.remove('text-muted');
-        btn.classList.add('text-coral');
-      }
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function render() {
-      renderProfileSelector();
-      const main = document.getElementById('appMain');
-      if (activeTab === 'gym') main.innerHTML = renderGymTab();
-      else if (activeTab === 'nutri') main.innerHTML = renderNutriTab();
-      else if (activeTab === 'pantry') main.innerHTML = renderPantryTab();
-      else if (activeTab === 'recipes') main.innerHTML = renderRecipesTab();
-      else if (activeTab === 'progress') main.innerHTML = renderProgressTab();
-    }
-
-    // =========================================================================
-    // 5. MÓDULO 1: GYM (RUTINA 3x1 + SESIÓN EN VIVO)
-    // =========================================================================
-    function getLastExerciseBest(profile, exerciseId) {
-      for (const log of profile.workoutHistory) {
-        const ex = (log.exercises || []).find(e => e.id === exerciseId);
-        if (ex && ex.sets && ex.sets.length > 0) {
-          return ex.sets.reduce((best, s) => (s.weight > best.weight || (s.weight === best.weight && s.reps > best.reps)) ? s : best, ex.sets[0]);
-        }
-      }
-      return null;
-    }
-
-    function ensureGymDraft(profile, dayId) {
-      if (!profile.workoutDrafts[dayId]) profile.workoutDrafts[dayId] = {};
-      const day = profile.routine[dayId];
-      day.exercises.forEach(ex => {
-        if (!profile.workoutDrafts[dayId][ex.id] || profile.workoutDrafts[dayId][ex.id].length !== ex.sets) {
-          const last = getLastExerciseBest(profile, ex.id);
-          profile.workoutDrafts[dayId][ex.id] = Array.from({ length: ex.sets }, () => ({
-            weight: last ? last.weight : ex.defaultWeight,
-            reps: last ? last.reps : ex.defaultReps,
-            done: false
-          }));
-        }
-      });
-    }
-
-    function selectGymDay(dayId) {
-      selectedDayId = dayId;
-      render();
-    }
-
-    function updateGymSet(dayId, exId, sIdx, field, val) {
-      const prof = getActiveProfile();
-      ensureGymDraft(prof, dayId);
-      const n = parseFloat(val);
-      prof.workoutDrafts[dayId][exId][sIdx][field] = isNaN(n) ? 0 : n;
-      saveState();
-      render();
-    }
-
-    function toggleGymSetDone(dayId, exId, sIdx) {
-      const prof = getActiveProfile();
-      ensureGymDraft(prof, dayId);
-      const s = prof.workoutDrafts[dayId][exId][sIdx];
-      s.done = !s.done;
-      saveState();
-      render();
-      if (s.done) {
-        document.getElementById('timerPanel').classList.remove('hidden');
-        timerSeconds = timerDefault;
-        stopTimer();
-        startTimer();
-      }
-    }
-
-    function openAddExerciseModal() {
-      openModal(`
-        <form onsubmit="saveNewExercise(event)" class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-base">Agregar Ejercicio al Día</h3>
-            <button type="button" onclick="closeModal()" class="text-muted">✕</button>
-          </div>
-          <input id="neName" type="text" required placeholder="Nombre del ejercicio" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-offwhite" />
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="text-[10px] text-muted block mb-1">Series</label>
-              <input id="neSets" type="number" min="1" max="10" value="3" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-sm num text-offwhite" />
-            </div>
-            <div>
-              <label class="text-[10px] text-muted block mb-1">Rango Reps</label>
-              <input id="neRepsTarget" type="text" value="8-12" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-sm text-offwhite" />
-            </div>
-            <div>
-              <label class="text-[10px] text-muted block mb-1">Peso inicial</label>
-              <input id="neWeight" type="number" step="0.5" value="10" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-sm num text-offwhite" />
-            </div>
-          </div>
-          <input id="neNote" type="text" placeholder="Nota técnica (opcional)" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2.5 text-xs text-offwhite" />
-          <button type="submit" class="w-full py-3 rounded-xl bg-coral hover:bg-coralHover text-white font-display font-bold text-sm">Agregar Ejercicio</button>
-        </form>
-      `);
-    }
-
-    function saveNewExercise(e) {
-      e.preventDefault();
-      const prof = getActiveProfile();
-      const name = document.getElementById('neName').value.trim();
-      const sets = parseInt(document.getElementById('neSets').value, 10) || 3;
-      const repsTarget = document.getElementById('neRepsTarget').value.trim() || '8-12';
-      const defaultWeight = parseFloat(document.getElementById('neWeight').value) || 0;
-      const note = document.getElementById('neNote').value.trim() || 'Ejecución controlada.';
-
-      prof.routine[selectedDayId].exercises.push({
-        id: 'ex_' + Date.now(),
-        name, sets, repsTarget, defaultWeight, defaultReps: 10, note
-      });
-      saveState();
-      closeModal();
-      showToast(`Ejercicio "${name}" agregado`, 'success');
-      render();
-    }
-
-    function deleteExerciseFromRoutine(exId) {
-      const prof = getActiveProfile();
-      prof.routine[selectedDayId].exercises = prof.routine[selectedDayId].exercises.filter(e => e.id !== exId);
-      saveState();
-      showToast('Ejercicio eliminado de la rutina', 'warn');
-      render();
-    }
-
-    function finishGymSession() {
-      const prof = getActiveProfile();
-      const day = prof.routine[selectedDayId];
-      ensureGymDraft(prof, selectedDayId);
-      const draft = prof.workoutDrafts[selectedDayId];
-
-      let totalVol = 0, totalSets = 0, totalReps = 0;
-      const logged = [];
-
-      day.exercises.forEach(ex => {
-        const doneSets = (draft[ex.id] || []).filter(s => s.done);
-        if (doneSets.length > 0) {
-          doneSets.forEach(s => {
-            totalVol += (s.weight || 0) * (s.reps || 0);
-            totalReps += (s.reps || 0);
-            totalSets++;
-          });
-          logged.push({ id: ex.id, name: ex.name, sets: doneSets.map(s => ({ weight: s.weight, reps: s.reps })) });
-        }
-      });
-
-      if (totalSets === 0) {
-        showToast('Marca al menos una serie completada (✓) primero', 'error');
-        return;
-      }
-
-      prof.workoutHistory.unshift({
-        id: 'wh_' + Date.now(),
-        date: getTodayStr(),
-        dayId: day.id,
-        dayLabel: day.shortLabel,
-        volume: Math.round(totalVol),
-        setsCompleted: totalSets,
-        repsCompleted: totalReps,
-        exercises: logged
-      });
-
-      // Limpiar checks manteniendo pesos
-      day.exercises.forEach(ex => {
-        if (draft[ex.id]) draft[ex.id] = draft[ex.id].map(s => ({ ...s, done: false }));
-      });
-
-      saveState();
-      stopTimer();
-      showToast(`Sesión guardada: ${Math.round(totalVol).toLocaleString('es-CL')} kg levantados`, 'success');
-      render();
-    }
-
-    function renderGymTab() {
-      const prof = getActiveProfile();
-      const day = prof.routine[selectedDayId];
-      ensureGymDraft(prof, selectedDayId);
-      const draft = prof.workoutDrafts[selectedDayId];
-
-      // Métricas en vivo de la sesión
-      let totalSets = 0, doneSets = 0, totalReps = 0, totalVol = 0, doneExercises = 0;
-      day.exercises.forEach(ex => {
-        const sets = draft[ex.id] || [];
-        totalSets += sets.length;
-        let exDoneCount = 0;
-        sets.forEach(s => {
-          if (s.done) {
-            doneSets++;
-            exDoneCount++;
-            totalReps += (Number(s.reps) || 0);
-            totalVol += (Number(s.weight) || 0) * (Number(s.reps) || 0);
-          }
-        });
-        if (sets.length > 0 && exDoneCount === sets.length) doneExercises++;
-      });
-
-      const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
-
-      const pills = Object.values(prof.routine).map(d => `
-        <button onclick="selectGymDay('${d.id}')" class="shrink-0 px-3.5 py-2 rounded-xl font-display font-semibold text-xs border transition-all ${
-          d.id === selectedDayId
-            ? 'bg-coral border-coral text-white shadow-[0_4px_12px_rgba(230,57,70,0.35)]'
-            : 'bg-surface border-borderSubtle text-muted hover:text-offwhite'
-        }">${d.shortLabel}</button>
-      `).join('');
-
-      const exCards = day.exercises.map((ex, idx) => {
-        const last = getLastExerciseBest(prof, ex.id);
-        const sets = draft[ex.id] || [];
-        const showNote = expandedNotes[ex.id] !== false;
-
-        const rows = sets.map((s, sIdx) => `
-          <div class="grid grid-cols-12 items-center gap-2 py-2 ${sIdx > 0 ? 'border-t border-borderSubtle/50' : ''}">
-            <div class="col-span-2 text-xs font-display font-bold ${s.done ? 'text-emeraldOk' : 'text-muted'}">S${sIdx + 1}</div>
-            <div class="col-span-4 relative">
-              <input type="number" step="0.5" min="0" value="${s.weight}"
-                onchange="updateGymSet('${day.id}','${ex.id}',${sIdx},'weight',this.value)"
-                class="w-full bg-carbon border ${s.done ? 'border-emeraldOk/50 text-emeraldOk' : 'border-borderSubtle text-offwhite'} rounded-xl px-2.5 py-2 text-sm num font-semibold focus:outline-none focus:border-coral" />
-              <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted pointer-events-none">kg</span>
-            </div>
-            <div class="col-span-4 relative">
-              <input type="number" min="0" value="${s.reps}"
-                onchange="updateGymSet('${day.id}','${ex.id}',${sIdx},'reps',this.value)"
-                class="w-full bg-carbon border ${s.done ? 'border-emeraldOk/50 text-emeraldOk' : 'border-borderSubtle text-offwhite'} rounded-xl px-2.5 py-2 text-sm num font-semibold focus:outline-none focus:border-coral" />
-              <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted pointer-events-none">reps</span>
-            </div>
-            <div class="col-span-2 flex justify-end">
-              <button onclick="toggleGymSetDone('${day.id}','${ex.id}',${sIdx})"
-                class="w-10 h-10 rounded-xl flex items-center justify-center border transition-all ${
-                  s.done
-                    ? 'bg-emeraldOk border-emeraldOk text-carbon font-bold shadow-[0_0_10px_rgba(46,196,182,0.35)]'
-                    : 'bg-surface2 border-borderSubtle text-muted hover:border-coral hover:text-offwhite'
-                }">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
-              </button>
-            </div>
-          </div>
-        `).join('');
-
-        return `
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-xs font-display font-bold text-coral">${idx + 1}.</span>
-                  <h3 class="font-display font-bold text-sm sm:text-base text-offwhite leading-snug">${escapeHtml(ex.name)}</h3>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-surface2 border border-borderSubtle text-offwhite">${ex.sets} × ${escapeHtml(ex.repsTarget)}</span>
-                  ${last
-                    ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-emeraldOk/15 text-emeraldOk border border-emeraldOk/30 num">Última: ${last.weight}kg × ${last.reps}</span>`
-                    : `<span class="text-[11px] px-2 py-0.5 rounded-md bg-surface2 text-muted num">Base: ${ex.defaultWeight}kg</span>`}
-                </div>
-              </div>
-              <div class="flex items-center gap-1">
-                <button onclick="expandedNotes['${ex.id}']=!${showNote};render();" class="text-[11px] text-muted hover:text-offwhite px-2 py-1 rounded-lg bg-surface2">
-                  ${showNote ? 'Ocultar' : 'Nota'}
-                </button>
-                <button onclick="deleteExerciseFromRoutine('${ex.id}')" class="text-xs text-muted hover:text-coral p-1" title="Eliminar ejercicio">✕</button>
-              </div>
-            </div>
-            ${showNote ? `<p class="text-xs text-muted bg-carbon/80 border border-borderSubtle/60 rounded-xl px-3 py-2"><span class="text-coral font-semibold">Tip:</span> ${escapeHtml(ex.note)}</p>` : ''}
-            <div>${rows}</div>
-          </div>
-        `;
-      }).join('');
-
-      return `
-        <div class="space-y-4 animate-fade">
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">${pills}</div>
-
-          <!-- PANEL EN VIVO DE LA SESIÓN -->
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <h2 class="font-display font-bold text-sm sm:text-base text-offwhite">${day.title}</h2>
-              <span class="text-xs font-display font-bold num ${pct === 100 ? 'text-emeraldOk' : 'text-coral'}">${pct}%</span>
-            </div>
-            <div class="w-full h-2 bg-carbon rounded-full overflow-hidden">
-              <div class="h-full ${pct === 100 ? 'bg-emeraldOk' : 'bg-coral'} transition-all duration-300" style="width:${pct}%"></div>
-            </div>
-            <div class="grid grid-cols-4 gap-2 pt-1">
-              <div class="bg-carbon rounded-xl p-2 text-center border border-borderSubtle/60">
-                <div class="font-display font-bold text-sm num text-offwhite">${doneSets}/${totalSets}</div>
-                <div class="text-[10px] text-muted">Series</div>
-              </div>
-              <div class="bg-carbon rounded-xl p-2 text-center border border-borderSubtle/60">
-                <div class="font-display font-bold text-sm num text-offwhite">${totalReps}</div>
-                <div class="text-[10px] text-muted">Reps</div>
-              </div>
-              <div class="bg-carbon rounded-xl p-2 text-center border border-borderSubtle/60">
-                <div class="font-display font-bold text-sm num text-emeraldOk">${doneExercises}/${day.exercises.length}</div>
-                <div class="text-[10px] text-muted">Ejerc.</div>
-              </div>
-              <div class="bg-carbon rounded-xl p-2 text-center border border-borderSubtle/60">
-                <div class="font-display font-bold text-sm num text-coral">${Math.round(totalVol)}</div>
-                <div class="text-[10px] text-muted">Vol (kg)</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-3">${exCards}</div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <button onclick="openAddExerciseModal()" class="py-3.5 rounded-2xl bg-surface2 border border-borderSubtle hover:border-coral text-offwhite font-display font-semibold text-sm">
-              + Ejercicio
-            </button>
-            <button onclick="finishGymSession()" class="sm:col-span-2 py-3.5 rounded-2xl bg-coral hover:bg-coralHover text-white font-display font-bold text-sm shadow-[0_6px_20px_rgba(230,57,70,0.35)]">
-              Finalizar y Guardar Sesión
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 6. MÓDULO 2: NUTRICIÓN Y TABLA DE PRODUCTOS
-    // =========================================================================
-    function getNutriDay(profile, dateStr) {
-      if (!profile.nutrition[dateStr]) {
-        profile.nutrition[dateStr] = { water: 0, items: [] };
-      }
-      return profile.nutrition[dateStr];
-    }
-
-    function shiftNutriDate(delta) {
-      const [y, m, d] = selectedNutriDate.split('-').map(Number);
-      const dt = new Date(y, m - 1, d + delta);
-      selectedNutriDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-      render();
-    }
-
-    function addWater(ml) {
-      const prof = getActiveProfile();
-      const day = getNutriDay(prof, selectedNutriDate);
-      day.water = Math.max(0, (day.water || 0) + ml);
-      saveState();
-      render();
-    }
-
-    function deleteNutriItem(itemId) {
-      const prof = getActiveProfile();
-      const day = getNutriDay(prof, selectedNutriDate);
-      day.items = day.items.filter(i => i.id !== itemId);
-      saveState();
-      render();
-    }
-
-    function addFoodFromProduct(e) {
-      e.preventDefault();
-      const prodId = document.getElementById('afProdId').value;
-      const qty = parseFloat(document.getElementById('afQty').value) || 0;
-      const meal = document.getElementById('afMeal').value;
-      const deductPantry = document.getElementById('afDeductPantry')?.checked;
-      const prod = getProductById(prodId);
-      if (!prod || qty <= 0) return;
-
-      const m = calcProductMacros(prod, qty);
-      const prof = getActiveProfile();
-      const day = getNutriDay(prof, selectedNutriDate);
-      day.items.unshift({
-        id: 'ni_' + Date.now(),
-        name: `${prod.name} (${qty} ${prod.unitLabel})`,
-        meal,
-        kcal: Math.round(m.kcal),
-        p: Math.round(m.p * 10) / 10,
-        c: Math.round(m.c * 10) / 10,
-        f: Math.round(m.f * 10) / 10
-      });
-
-      if (deductPantry) {
-        const pItem = getPantryItem(prodId);
-        if (pItem) pItem.stock = Math.max(0, Math.round((pItem.stock - qty) * 10) / 10);
-      }
-
-      saveState();
-      showToast(`Registrado: ${prod.name}${deductPantry ? ' (descontado)' : ''}`, 'success');
-      render();
-    }
-
-    function addFoodManual(e) {
-      e.preventDefault();
-      const name = document.getElementById('amName').value.trim();
-      const kcal = parseFloat(document.getElementById('amKcal').value) || 0;
-      const p = parseFloat(document.getElementById('amP').value) || 0;
-      const c = parseFloat(document.getElementById('amC').value) || 0;
-      const f = parseFloat(document.getElementById('amF').value) || 0;
-      const meal = document.getElementById('amMeal').value;
-      if (!name) return;
-
-      const prof = getActiveProfile();
-      const day = getNutriDay(prof, selectedNutriDate);
-      day.items.unshift({ id: 'ni_' + Date.now(), name, meal, kcal, p, c, f });
-      saveState();
-      showToast(`Agregado: ${name}`, 'success');
-      render();
-    }
-
-    function openProductFormModal(prodId = null) {
-      const p = prodId ? getProductById(prodId) : { name: '', baseType: '100g', unitLabel: 'g', kcal: 0, p: 0, c: 0, f: 0, category: 'Proteínas' };
-      openModal(`
-        <form onsubmit="saveProductForm(event, '${prodId || ''}')" class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-base">${prodId ? 'Editar Producto' : 'Nuevo Producto'}</h3>
-            <button type="button" onclick="closeModal()" class="text-muted">✕</button>
-          </div>
-          <input id="prName" type="text" required value="${escapeHtml(p.name)}" placeholder="Nombre (ej: Jamón de pavo)" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-offwhite" />
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="text-[10px] text-muted block mb-1">Base</label>
-              <select id="prBase" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2 py-2 text-xs text-offwhite">
-                <option value="100g" ${p.baseType === '100g' ? 'selected' : ''}>Cada 100g/ml</option>
-                <option value="1u" ${p.baseType === '1u' ? 'selected' : ''}>Por 1 unidad</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-[10px] text-muted block mb-1">Unidad</label>
-              <input id="prUnit" type="text" value="${escapeHtml(p.unitLabel)}" placeholder="g / unid / lata" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-xs text-offwhite" />
-            </div>
-            <div>
-              <label class="text-[10px] text-muted block mb-1">Categoría</label>
-              <input id="prCat" type="text" value="${escapeHtml(p.category || 'General')}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-xs text-offwhite" />
-            </div>
-          </div>
-          <div class="grid grid-cols-4 gap-2">
-            <div>
-              <label class="text-[10px] text-muted block mb-1">Kcal</label>
-              <input id="prKcal" type="number" step="0.1" value="${p.kcal}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2 py-2 text-sm num text-offwhite" />
-            </div>
-            <div>
-              <label class="text-[10px] text-coral font-semibold block mb-1">Prot (g)</label>
-              <input id="prP" type="number" step="0.1" value="${p.p}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2 py-2 text-sm num text-offwhite" />
-            </div>
-            <div>
-              <label class="text-[10px] text-muted block mb-1">Carb (g)</label>
-              <input id="prC" type="number" step="0.1" value="${p.c}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2 py-2 text-sm num text-offwhite" />
-            </div>
-            <div>
-              <label class="text-[10px] text-muted block mb-1">Gras (g)</label>
-              <input id="prF" type="number" step="0.1" value="${p.f}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2 py-2 text-sm num text-offwhite" />
-            </div>
-          </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-coral hover:bg-coralHover text-white font-display font-bold text-sm">Guardar Producto</button>
-        </form>
-      `);
-    }
-
-    function saveProductForm(e, editId) {
-      e.preventDefault();
-      const obj = {
-        id: editId || 'p_' + Date.now(),
-        name: document.getElementById('prName').value.trim(),
-        baseType: document.getElementById('prBase').value,
-        unitLabel: document.getElementById('prUnit').value.trim() || 'g',
-        category: document.getElementById('prCat').value.trim() || 'General',
-        kcal: parseFloat(document.getElementById('prKcal').value) || 0,
-        p: parseFloat(document.getElementById('prP').value) || 0,
-        c: parseFloat(document.getElementById('prC').value) || 0,
-        f: parseFloat(document.getElementById('prF').value) || 0
-      };
-      if (editId) {
-        const idx = state.products.findIndex(x => x.id === editId);
-        if (idx >= 0) state.products[idx] = obj;
-      } else {
-        state.products.push(obj);
-      }
-      saveState();
-      closeModal();
-      showToast(`Producto "${obj.name}" guardado`, 'success');
-      render();
-    }
-
-    function deleteProduct(prodId) {
-      state.products = state.products.filter(p => p.id !== prodId);
-      state.pantry = state.pantry.filter(i => i.productId !== prodId);
-      saveState();
-      showToast('Producto eliminado', 'warn');
-      render();
-    }
-
-    function renderNutriTab() {
-      const prof = getActiveProfile();
-      const g = prof.goals;
-      const day = getNutriDay(prof, selectedNutriDate);
-
-      const totals = day.items.reduce((acc, it) => ({
-        kcal: acc.kcal + (Number(it.kcal) || 0),
-        p: acc.p + (Number(it.p) || 0),
-        c: acc.c + (Number(it.c) || 0),
-        f: acc.f + (Number(it.f) || 0)
-      }), { kcal: 0, p: 0, c: 0, f: 0 });
-
-      const kcalPct = Math.min(100, Math.round((totals.kcal / g.kcal) * 100));
-      const pPct = Math.min(100, Math.round((totals.p / g.protein) * 100));
-      const cPct = Math.min(100, Math.round((totals.c / g.carbs) * 100));
-      const fPct = Math.min(100, Math.round((totals.f / g.fat) * 100));
-      const wPct = Math.min(100, Math.round(((day.water || 0) / g.water) * 100));
-
-      const subNav = `
-        <div class="grid grid-cols-2 gap-2 bg-surface p-1.5 rounded-2xl border border-borderSubtle">
-          <button onclick="nutriSubTab='daily';render();" class="py-2 rounded-xl text-xs font-display font-bold transition-colors ${nutriSubTab === 'daily' ? 'bg-coral text-white' : 'text-muted hover:text-offwhite'}">Registro Diario</button>
-          <button onclick="nutriSubTab='products';render();" class="py-2 rounded-xl text-xs font-display font-bold transition-colors ${nutriSubTab === 'products' ? 'bg-coral text-white' : 'text-muted hover:text-offwhite'}">Tabla de Productos (${state.products.length})</button>
-        </div>
-      `;
-
-      if (nutriSubTab === 'products') {
-        const prodCards = state.products.map(p => `
-          <div class="bg-surface border border-borderSubtle rounded-xl p-3 flex items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-sm font-semibold text-offwhite">${escapeHtml(p.name)}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-surface2 text-muted">${p.baseType === '100g' ? '100' + p.unitLabel : '1 ' + p.unitLabel}</span>
-              </div>
-              <div class="text-xs text-muted num mt-1">
-                ${p.kcal} kcal · <span class="text-coral font-semibold">${p.p}g P</span> · ${p.c}g C · ${p.f}g G
-              </div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button onclick="openProductFormModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-surface2 text-xs text-offwhite hover:border-coral border border-borderSubtle">Editar</button>
-              <button onclick="deleteProduct('${p.id}')" class="p-1.5 text-muted hover:text-coral">✕</button>
-            </div>
-          </div>
-        `).join('');
-
-        return `
-          <div class="space-y-4 animate-fade">
-            ${subNav}
-            <div class="flex items-center justify-between">
-              <h2 class="font-display font-bold text-base">Base de Productos (Compartida)</h2>
-              <button onclick="openProductFormModal()" class="px-3.5 py-2 rounded-xl bg-coral hover:bg-coralHover text-white font-display font-bold text-xs">+ Nuevo</button>
-            </div>
-            <div class="space-y-2">${prodCards}</div>
-          </div>
-        `;
-      }
-
-      const prodOptions = state.products.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.baseType === '100g' ? 'por 100' + p.unitLabel : 'por 1 ' + p.unitLabel})</option>`).join('');
-
-      const itemsHtml = day.items.length === 0
-        ? `<p class="text-xs text-muted text-center py-5">Sin comidas registradas hoy para ${escapeHtml(prof.name)}.</p>`
-        : day.items.map(it => `
-            <div class="flex items-center justify-between gap-2 py-2.5 border-b border-borderSubtle/50 last:border-0">
-              <div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-surface2 text-muted">${escapeHtml(it.meal)}</span>
-                  <span class="text-xs sm:text-sm font-medium text-offwhite">${escapeHtml(it.name)}</span>
-                </div>
-                <div class="text-[11px] text-muted num mt-0.5">
-                  <span class="text-offwhite font-semibold">${Math.round(it.kcal)} kcal</span> · <span class="text-coral font-semibold">${it.p}P</span> · ${it.c}C · ${it.f}G
-                </div>
-              </div>
-              <button onclick="deleteNutriItem('${it.id}')" class="p-1.5 text-muted hover:text-coral">✕</button>
-            </div>
-          `).join('');
-
-      return `
-        <div class="space-y-4 animate-fade">
-          ${subNav}
-
-          <!-- Selector fecha -->
-          <div class="flex items-center justify-between bg-surface border border-borderSubtle rounded-2xl px-3 py-2">
-            <button onclick="shiftNutriDate(-1)" class="p-2 rounded-xl bg-surface2 hover:text-coral">◀</button>
-            <div class="text-center">
-              <div class="font-display font-bold text-sm num">${selectedNutriDate}</div>
-              <div class="text-[10px] text-muted">Diario de ${escapeHtml(prof.name)}</div>
-            </div>
-            <button onclick="shiftNutriDate(1)" class="p-2 rounded-xl bg-surface2 hover:text-coral">▶</button>
-          </div>
-
-          <!-- Resumen Calorías y Macros -->
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-3">
-            <div class="flex items-end justify-between">
-              <div>
-                <span class="text-xs text-muted">Calorías consumidas</span>
-                <div class="font-display font-bold text-2xl num text-offwhite leading-none mt-1">
-                  ${Math.round(totals.kcal)} <span class="text-sm text-muted font-normal">/ ${g.kcal} kcal</span>
-                </div>
-              </div>
-              <span class="font-display font-bold text-sm num ${totals.kcal > g.kcal ? 'text-coral' : 'text-emeraldOk'}">
-                ${totals.kcal > g.kcal ? '+' + Math.round(totals.kcal - g.kcal) : Math.round(g.kcal - totals.kcal) + ' rest.'}
-              </span>
-            </div>
-            <div class="w-full h-2.5 bg-carbon rounded-full overflow-hidden">
-              <div class="h-full ${totals.kcal > g.kcal ? 'bg-coral' : 'bg-emeraldOk'} transition-all" style="width:${kcalPct}%"></div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2.5 pt-1">
-              <div>
-                <div class="flex justify-between text-[11px] mb-1"><span class="text-coral font-bold">Prot</span><span class="num">${Math.round(totals.p)}/${g.protein}g</span></div>
-                <div class="h-2 bg-carbon rounded-full overflow-hidden"><div class="h-full bg-coral" style="width:${pPct}%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between text-[11px] mb-1"><span class="text-muted">Carb</span><span class="num">${Math.round(totals.c)}/${g.carbs}g</span></div>
-                <div class="h-2 bg-carbon rounded-full overflow-hidden"><div class="h-full bg-offwhite/80" style="width:${cPct}%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between text-[11px] mb-1"><span class="text-muted">Gras</span><span class="num">${Math.round(totals.f)}/${g.fat}g</span></div>
-                <div class="h-2 bg-carbon rounded-full overflow-hidden"><div class="h-full bg-amberWarn" style="width:${fPct}%"></div></div>
-              </div>
-            </div>
-
-            <!-- Agua -->
-            <div class="pt-2 border-t border-borderSubtle flex items-center justify-between gap-2">
-              <div class="text-xs">💧 Agua: <span class="font-display font-bold num text-emeraldOk">${day.water || 0} / ${g.water} ml</span></div>
-              <div class="flex gap-1.5">
-                <button onclick="addWater(250)" class="px-2.5 py-1 rounded-lg bg-surface2 border border-borderSubtle hover:border-emeraldOk text-xs font-display font-semibold">+250</button>
-                <button onclick="addWater(500)" class="px-2.5 py-1 rounded-lg bg-surface2 border border-borderSubtle hover:border-emeraldOk text-xs font-display font-semibold">+500</button>
-                <button onclick="addWater(-250)" class="px-2 py-1 rounded-lg bg-surface2 border border-borderSubtle text-xs text-muted">-250</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Agregar desde Tabla de Productos -->
-          <form onsubmit="addFoodFromProduct(event)" class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-2.5">
-            <h3 class="font-display font-bold text-xs uppercase tracking-wider text-muted">Agregar desde Productos</h3>
-            <select id="afProdId" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-offwhite focus:border-coral focus:outline-none">
-              ${prodOptions}
-            </select>
-            <div class="grid grid-cols-3 gap-2">
-              <input id="afQty" type="number" step="0.5" min="0.1" placeholder="Cant (g o u)" required class="bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-sm num text-offwhite" />
-              <select id="afMeal" class="bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-xs text-offwhite">
-                <option>Desayuno</option><option selected>Almuerzo</option><option>Once/Cena</option><option>Snack</option>
-              </select>
-              <button type="submit" class="rounded-xl bg-coral hover:bg-coralHover text-white font-display font-bold text-xs">Agregar</button>
-            </div>
-            <label class="flex items-center gap-2 text-xs text-muted cursor-pointer pt-0.5">
-              <input id="afDeductPantry" type="checkbox" class="accent-coral w-4 h-4" />
-              Descontar automáticamente de la despensa
-            </label>
-          </form>
-
-          <!-- Ingreso manual rápido -->
-          <form onsubmit="addFoodManual(event)" class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-2.5">
-            <h3 class="font-display font-bold text-xs uppercase tracking-wider text-muted">Ingreso Manual</h3>
-            <div class="grid grid-cols-3 gap-2">
-              <input id="amName" type="text" required placeholder="Alimento" class="col-span-2 bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-xs text-offwhite" />
-              <select id="amMeal" class="bg-carbon border border-borderSubtle rounded-xl px-2 py-2 text-xs text-offwhite">
-                <option>Desayuno</option><option>Almuerzo</option><option>Once/Cena</option><option selected>Snack</option>
-              </select>
-            </div>
-            <div class="grid grid-cols-5 gap-1.5">
-              <input id="amKcal" type="number" placeholder="Kcal" required class="bg-carbon border border-borderSubtle rounded-xl px-2 py-2 text-xs num text-offwhite" />
-              <input id="amP" type="number" step="0.5" placeholder="P" class="bg-carbon border border-borderSubtle rounded-xl px-2 py-2 text-xs num text-offwhite" />
-              <input id="amC" type="number" step="0.5" placeholder="C" class="bg-carbon border border-borderSubtle rounded-xl px-2 py-2 text-xs num text-offwhite" />
-              <input id="amF" type="number" step="0.5" placeholder="G" class="bg-carbon border border-borderSubtle rounded-xl px-2 py-2 text-xs num text-offwhite" />
-              <button type="submit" class="rounded-xl bg-surface2 border border-borderSubtle hover:border-coral text-offwhite font-display font-bold text-xs">+</button>
-            </div>
-          </form>
-
-          <!-- Lista del día -->
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-4">
-            <h3 class="font-display font-bold text-xs uppercase tracking-wider text-muted mb-2">Comidas Registradas (${day.items.length})</h3>
-            ${itemsHtml}
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 7. MÓDULO 3: INVENTARIO DE DESPENSA + EXPORTAR A TEXTO
-    // =========================================================================
-    function getPantryItem(productId) {
-      return state.pantry.find(i => i.productId === productId);
-    }
-
-    function adjustPantryStock(productId, delta) {
-      let item = getPantryItem(productId);
-      if (!item) {
-        item = { productId, stock: 0, minStock: 1 };
-        state.pantry.push(item);
-      }
-      item.stock = Math.max(0, Math.round((item.stock + delta) * 10) / 10);
-      saveState();
-      render();
-    }
-
-    function openAddPantryModal() {
-      const existingIds = new Set(state.pantry.map(i => i.productId));
-      const available = state.products.filter(p => !existingIds.has(p.id));
-      const opts = available.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.unitLabel})</option>`).join('');
-
-      openModal(`
-        <form onsubmit="savePantryItem(event)" class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-base">Agregar a Despensa</h3>
-            <button type="button" onclick="closeModal()" class="text-muted">✕</button>
-          </div>
-          ${available.length === 0
-            ? `<p class="text-xs text-muted">Todos los productos de tu tabla ya están en la despensa. Crea nuevos productos en Nutri → Tabla de Productos.</p>`
-            : `
-              <select id="paProdId" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2.5 text-sm text-offwhite">${opts}</select>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="text-[10px] text-muted block mb-1">Stock actual</label>
-                  <input id="paStock" type="number" step="1" value="500" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-sm num text-offwhite" />
-                </div>
-                <div>
-                  <label class="text-[10px] text-muted block mb-1">Stock mínimo alerta</label>
-                  <input id="paMin" type="number" step="1" value="100" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-sm num text-offwhite" />
-                </div>
-              </div>
-              <button type="submit" class="w-full py-3 rounded-xl bg-coral hover:bg-coralHover text-white font-display font-bold text-sm">Agregar</button>
-            `}
-        </form>
-      `);
-    }
-
-    function savePantryItem(e) {
-      e.preventDefault();
-      const productId = document.getElementById('paProdId').value;
-      const stock = parseFloat(document.getElementById('paStock').value) || 0;
-      const minStock = parseFloat(document.getElementById('paMin').value) || 0;
-      state.pantry.push({ productId, stock, minStock });
-      saveState();
-      closeModal();
-      showToast('Agregado a la despensa', 'success');
-      render();
-    }
-
-    function exportPantryText(onlyMissing = false) {
-      const ok = [], low = [], out = [];
-      state.pantry.forEach(item => {
-        const prod = getProductById(item.productId);
-        if (!prod) return;
-        const line = `• ${prod.name}: ${item.stock} ${prod.unitLabel}` + (item.minStock ? ` (mín. ${item.minStock})` : '');
-        if (item.stock <= 0) out.push(line);
-        else if (item.stock <= item.minStock) low.push(line);
-        else ok.push(line);
-      });
-
-      let lines = [];
-      if (onlyMissing) {
-        lines.push(`🛒 *LISTA DE COMPRAS / FALTANTES* (${getTodayStr()})`);
-        lines.push(`━━━━━━━━━━━━━━━━━━`);
-        if (out.length) { lines.push(`🔴 *AGOTADOS:*`); lines.push(...out, ``); }
-        if (low.length) { lines.push(`🟡 *STOCK BAJO:*`); lines.push(...low, ``); }
-        if (!out.length && !low.length) lines.push(`✅ ¡Todo con stock suficiente!`);
-      } else {
-        lines.push(`📦 *INVENTARIO DE DESPENSA* (${getTodayStr()})`);
-        lines.push(`━━━━━━━━━━━━━━━━━━`);
-        if (ok.length) { lines.push(`🟢 *DISPONIBLE:*`); lines.push(...ok, ``); }
-        if (low.length) { lines.push(`🟡 *STOCK BAJO:*`); lines.push(...low, ``); }
-        if (out.length) { lines.push(`🔴 *AGOTADOS:*`); lines.push(...out, ``); }
-      }
-
-      openExportTextModal(onlyMissing ? 'Lista de Compras (WhatsApp)' : 'Inventario de Despensa (WhatsApp)', lines.join('\n').trim());
-    }
-
-    function renderPantryTab() {
-      const cards = state.pantry.map(item => {
-        const prod = getProductById(item.productId);
-        if (!prod) return '';
-        const step = prod.baseType === '100g' ? 100 : 1;
-        let badge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-emeraldOk/15 text-emeraldOk font-semibold">OK</span>`;
-        if (item.stock <= 0) badge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-coral/20 text-coral font-semibold">Agotado</span>`;
-        else if (item.stock <= item.minStock) badge = `<span class="text-[10px] px-2 py-0.5 rounded-md bg-amberWarn/20 text-amberWarn font-semibold">Bajo</span>`;
-
-        return `
-          <div class="bg-surface border border-borderSubtle rounded-xl p-3.5 flex items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-display font-bold text-sm text-offwhite">${escapeHtml(prod.name)}</span>
-                ${badge}
-              </div>
-              <div class="text-xs text-muted num mt-0.5">
-                Stock: <span class="text-offwhite font-bold">${item.stock} ${prod.unitLabel}</span> · Mín: ${item.minStock}
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="adjustPantryStock('${prod.id}', -${step})" class="w-9 h-9 rounded-xl bg-surface2 border border-borderSubtle hover:border-coral font-display font-bold text-base">-</button>
-              <button onclick="adjustPantryStock('${prod.id}', ${step})" class="w-9 h-9 rounded-xl bg-surface2 border border-borderSubtle hover:border-emeraldOk font-display font-bold text-base">+</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      return `
-        <div class="space-y-4 animate-fade">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="font-display font-bold text-lg">Inventario de Despensa</h2>
-              <p class="text-xs text-muted">Stock compartido de la casa</p>
-            </div>
-            <button onclick="openAddPantryModal()" class="px-3.5 py-2 rounded-xl bg-coral hover:bg-coralHover text-white font-display font-bold text-xs">+ Ítem</button>
-          </div>
-
-          <!-- Botones de exportación a texto -->
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="exportPantryText(false)" class="py-2.5 px-3 rounded-xl bg-surface2 border border-borderSubtle hover:border-emeraldOk text-offwhite font-display font-semibold text-xs">
-              📋 Exportar Despensa
-            </button>
-            <button onclick="exportPantryText(true)" class="py-2.5 px-3 rounded-xl bg-surface2 border border-borderSubtle hover:border-amberWarn text-amberWarn font-display font-semibold text-xs">
-              🛒 Lista de Compras
-            </button>
-          </div>
-
-          <div class="space-y-2.5">${cards || '<p class="text-xs text-muted text-center py-8">Despensa vacía.</p>'}</div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 8. MÓDULO 4: RECETAS, CRUCE CON DESPENSA, REPARTO MULTI-PERFIL Y MENÚ
-    // =========================================================================
-    function analyzeRecipe(recipe) {
-      let total = { kcal: 0, p: 0, c: 0, f: 0 };
-      const missing = [];
-
-      recipe.ingredients.forEach(ing => {
-        const prod = getProductById(ing.productId);
-        if (!prod) return;
-        const m = calcProductMacros(prod, ing.qty);
-        total.kcal += m.kcal; total.p += m.p; total.c += m.c; total.f += m.f;
-
-        const pItem = getPantryItem(ing.productId);
-        const stock = pItem ? pItem.stock : 0;
-        if (stock < ing.qty) {
-          missing.push(`${prod.name} (falta ${Math.round((ing.qty - stock) * 10) / 10} ${prod.unitLabel})`);
-        }
-      });
-
-      const s = Math.max(1, Number(recipe.servings) || 1);
-      return {
-        total,
-        perServing: { kcal: total.kcal / s, p: total.p / s, c: total.c / s, f: total.f / s },
-        canCook: missing.length === 0,
-        missing
-      };
-    }
-
-    function cookAndDeductRecipe(recipeId) {
-      const rec = state.recipes.find(r => r.id === recipeId);
-      if (!rec) return;
-      rec.ingredients.forEach(ing => {
-        const pItem = getPantryItem(ing.productId);
-        if (pItem) pItem.stock = Math.max(0, Math.round((pItem.stock - ing.qty) * 10) / 10);
-      });
-      saveState();
-      showToast(`Ingredientes de "${rec.name}" descontados de la despensa`, 'success');
-      render();
-    }
-
-    function openServeRecipeModal(recipeId) {
-      const rec = state.recipes.find(r => r.id === recipeId);
-      if (!rec) return;
-      const info = analyzeRecipe(rec);
-
-      const profRows = state.profiles.map(p => `
-        <div class="flex items-center justify-between gap-2 bg-carbon border border-borderSubtle rounded-xl p-3">
-          <div>
-            <div class="font-display font-bold text-sm text-offwhite">${escapeHtml(p.name)}</div>
-            <div class="text-[11px] text-muted">Meta: ${p.goals.kcal} kcal · ${p.goals.protein}g P</div>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <input id="srv_${p.id}" type="number" step="0.25" min="0" value="${p.id === state.activeProfileId ? '1' : '0'}"
-              class="w-16 bg-surface2 border border-borderSubtle rounded-lg px-2 py-1.5 text-sm num text-center text-offwhite" />
-            <span class="text-xs text-muted">platos</span>
-          </div>
-        </div>
-      `).join('');
-
-      openModal(`
-        <form onsubmit="confirmServeRecipe(event, '${rec.id}')" class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-base">Servir a Perfiles</h3>
-            <button type="button" onclick="closeModal()" class="text-muted">✕</button>
-          </div>
-          <p class="text-xs text-muted">
-            <strong class="text-offwhite">${escapeHtml(rec.name)}</strong> · 1 plato = ${Math.round(info.perServing.kcal)} kcal, ${Math.round(info.perServing.p)}g P
-          </p>
-          <div>
-            <label class="text-[10px] text-muted block mb-1">Comida del día</label>
-            <select id="srvMeal" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-sm text-offwhite">
-              <option>Desayuno</option><option selected>Almuerzo</option><option>Once/Cena</option><option>Snack</option>
-            </select>
-          </div>
-          <div class="space-y-2">${profRows}</div>
-          <label class="flex items-center gap-2 text-xs text-offwhite pt-1 cursor-pointer">
-            <input id="srvDeduct" type="checkbox" checked class="accent-coral w-4 h-4" />
-            Descontar también ingredientes de la despensa (1 tanda)
-          </label>
-          <button type="submit" class="w-full py-3 rounded-xl bg-coral hover:bg-coralHover text-white font-display font-bold text-sm">
-            Registrar en Perfiles
-          </button>
-        </form>
-      `);
-    }
-
-    function confirmServeRecipe(e, recipeId) {
-      e.preventDefault();
-      const rec = state.recipes.find(r => r.id === recipeId);
-      if (!rec) return;
-      const info = analyzeRecipe(rec);
-      const meal = document.getElementById('srvMeal').value;
-      const deduct = document.getElementById('srvDeduct').checked;
-      let count = 0;
-
-      state.profiles.forEach(p => {
-        const plates = parseFloat(document.getElementById(`srv_${p.id}`)?.value) || 0;
-        if (plates > 0) {
-          const day = getNutriDay(p, getTodayStr());
-          day.items.unshift({
-            id: 'ni_' + Date.now() + Math.random().toString(16).slice(2, 5),
-            name: `${rec.name} (${plates} plato${plates !== 1 ? 's' : ''})`,
-            meal,
-            kcal: Math.round(info.perServing.kcal * plates),
-            p: Math.round(info.perServing.p * plates * 10) / 10,
-            c: Math.round(info.perServing.c * plates * 10) / 10,
-            f: Math.round(info.perServing.f * plates * 10) / 10
-          });
-          count++;
-        }
-      });
-
-      if (deduct) {
-        rec.ingredients.forEach(ing => {
-          const pItem = getPantryItem(ing.productId);
-          if (pItem) pItem.stock = Math.max(0, Math.round((pItem.stock - ing.qty) * 10) / 10);
-        });
-      }
-
-      saveState();
-      closeModal();
-      showToast(`Registrado en ${count} perfil(es)${deduct ? ' y despensa descontada' : ''}`, 'success');
-      render();
-    }
-
-    function openNewRecipeModal() {
-      recipeDraftIngredients = [];
-      renderNewRecipeModal();
-    }
-
-    function addIngToRecipeDraft() {
-      const prodId = document.getElementById('nrIngProd').value;
-      const qty = parseFloat(document.getElementById('nrIngQty').value) || 0;
-      if (!prodId || qty <= 0) return;
-      recipeDraftIngredients.push({ productId: prodId, qty });
-      renderNewRecipeModal(
-        document.getElementById('nrName').value,
-        document.getElementById('nrServings').value,
-        document.getElementById('nrNotes').value
-      );
-    }
-
-    function renderNewRecipeModal(nameVal = '', servVal = '2', notesVal = '') {
-      const prodOpts = state.products.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${p.unitLabel})</option>`).join('');
-      const ingList = recipeDraftIngredients.map((ing, i) => {
-        const p = getProductById(ing.productId);
-        return `<div class="flex justify-between items-center text-xs bg-carbon px-2.5 py-1.5 rounded-lg">
-          <span>${escapeHtml(p?.name || '')}: ${ing.qty} ${p?.unitLabel || ''}</span>
-          <button type="button" onclick="recipeDraftIngredients.splice(${i},1);renderNewRecipeModal(document.getElementById('nrName').value,document.getElementById('nrServings').value,document.getElementById('nrNotes').value)" class="text-coral">✕</button>
-        </div>`;
-      }).join('');
-
-      openModal(`
-        <form onsubmit="saveNewRecipe(event)" class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-base">Nueva Receta</h3>
-            <button type="button" onclick="closeModal()" class="text-muted">✕</button>
-          </div>
-          <input id="nrName" type="text" required value="${escapeHtml(nameVal)}" placeholder="Nombre de la receta" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-sm text-offwhite" />
-          <div>
-            <label class="text-[11px] text-coral font-semibold block mb-1">Rinde para (platos / personas) *</label>
-            <input id="nrServings" type="number" min="1" step="1" required value="${escapeHtml(servVal)}" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-sm num text-offwhite" />
-          </div>
-          <div class="p-3 rounded-xl bg-surface2 border border-borderSubtle space-y-2">
-            <div class="text-xs font-semibold text-muted">Agregar ingredientes</div>
-            <div class="flex gap-1.5">
-              <select id="nrIngProd" class="flex-1 bg-carbon border border-borderSubtle rounded-lg px-2 py-1.5 text-xs text-offwhite">${prodOpts}</select>
-              <input id="nrIngQty" type="number" step="1" placeholder="Cant" class="w-20 bg-carbon border border-borderSubtle rounded-lg px-2 py-1.5 text-xs num text-offwhite" />
-              <button type="button" onclick="addIngToRecipeDraft()" class="px-3 rounded-lg bg-emeraldOk text-carbon font-bold text-xs">+</button>
-            </div>
-            <div class="space-y-1">${ingList || '<p class="text-[11px] text-muted">Sin ingredientes aún.</p>'}</div>
-          </div>
-          <input id="nrNotes" type="text" value="${escapeHtml(notesVal)}" placeholder="Preparación breve (opcional)" class="w-full bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-xs text-offwhite" />
-          <button type="submit" class="w-full py-3 rounded-xl bg-coral hover:bg-coralHover text-white font-display font-bold text-sm">Guardar Receta</button>
-        </form>
-      `);
-    }
-
-    function saveNewRecipe(e) {
-      e.preventDefault();
-      if (recipeDraftIngredients.length === 0) {
-        showToast('Agrega al menos 1 ingrediente', 'error');
-        return;
-      }
-      state.recipes.unshift({
-        id: 'rec_' + Date.now(),
-        name: document.getElementById('nrName').value.trim(),
-        servings: parseInt(document.getElementById('nrServings').value, 10) || 2,
-        notes: document.getElementById('nrNotes').value.trim(),
-        ingredients: clone(recipeDraftIngredients)
-      });
-      saveState();
-      closeModal();
-      showToast('Receta guardada', 'success');
-      render();
-    }
-
-    function updateDailyMenu(slot, val) {
-      state.dailyMenu[slot] = val;
-      saveState();
-    }
-
-    function renderRecipesTab() {
-      const cards = state.recipes.map(rec => {
-        const info = analyzeRecipe(rec);
-        const ingText = rec.ingredients.map(i => {
-          const p = getProductById(i.productId);
-          return p ? `${p.name} (${i.qty}${p.unitLabel})` : '';
-        }).filter(Boolean).join(', ');
-
-        return `
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h3 class="font-display font-bold text-base text-offwhite">${escapeHtml(rec.name)}</h3>
-                <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-surface2 border border-borderSubtle text-offwhite font-semibold">
-                    🍽️ Rinde ${rec.servings} platos / personas
-                  </span>
-                  ${info.canCook
-                    ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-emeraldOk/15 text-emeraldOk font-semibold">✓ Stock disponible</span>`
-                    : `<span class="text-[11px] px-2 py-0.5 rounded-md bg-coral/20 text-coral font-semibold">⚠ Faltan ingredientes</span>`}
-                </div>
-              </div>
-              <button onclick="state.recipes=state.recipes.filter(r=>r.id!=='${rec.id}');saveState();render();" class="text-muted hover:text-coral p-1">✕</button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2 text-xs bg-carbon/70 p-2.5 rounded-xl border border-borderSubtle/60">
-              <div>
-                <div class="text-[10px] text-muted uppercase">Por 1 plato</div>
-                <div class="num font-semibold text-offwhite mt-0.5">${Math.round(info.perServing.kcal)} kcal · <span class="text-coral">${Math.round(info.perServing.p)}P</span> · ${Math.round(info.perServing.c)}C · ${Math.round(info.perServing.f)}G</div>
-              </div>
-              <div>
-                <div class="text-[10px] text-muted uppercase">Receta total</div>
-                <div class="num text-muted mt-0.5">${Math.round(info.total.kcal)} kcal · ${Math.round(info.total.p)}P</div>
-              </div>
-            </div>
-
-            <div class="text-xs text-muted"><strong class="text-offwhite">Ingredientes:</strong> ${escapeHtml(ingText)}</div>
-            ${!info.canCook ? `<div class="text-[11px] text-amberWarn bg-amberWarn/10 border border-amberWarn/30 rounded-lg px-2.5 py-1.5">Falta: ${escapeHtml(info.missing.join(', '))}</div>` : ''}
-
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button onclick="cookAndDeductRecipe('${rec.id}')" class="py-2.5 px-3 rounded-xl bg-surface2 border border-borderSubtle hover:border-emeraldOk text-xs font-display font-semibold text-offwhite">
-                Cocinar y descontar
-              </button>
-              <button onclick="openServeRecipeModal('${rec.id}')" class="py-2.5 px-3 rounded-xl bg-coral hover:bg-coralHover text-xs font-display font-bold text-white">
-                Servir a perfiles
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const menuSlots = ['Desayuno', 'Almuerzo', 'Once/Cena', 'Snack'].map(slot => `
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-semibold text-muted w-20 shrink-0">${slot}</span>
-          <input type="text" value="${escapeHtml(state.dailyMenu[slot] || '')}" onchange="updateDailyMenu('${slot}', this.value)"
-            placeholder="Plan para ${slot.toLowerCase()}..."
-            class="flex-1 bg-carbon border border-borderSubtle rounded-xl px-3 py-2 text-xs text-offwhite focus:border-coral focus:outline-none" />
-        </div>
-      `).join('');
-
-      return `
-        <div class="space-y-4 animate-fade">
-          <div class="flex items-center justify-between">
-            <h2 class="font-display font-bold text-lg">Recetas según Despensa</h2>
-            <button onclick="openNewRecipeModal()" class="px-3.5 py-2 rounded-xl bg-coral hover:bg-coralHover text-white font-display font-bold text-xs">+ Receta</button>
-          </div>
-
-          <div class="space-y-3">${cards}</div>
-
-          <!-- Menú del Día -->
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-2.5">
-            <h3 class="font-display font-bold text-sm uppercase tracking-wider text-muted">Menú del Día</h3>
-            ${menuSlots}
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 9. MÓDULO 5: PROGRESO Y CALCULADORA US NAVY (% GRASA)
-    // =========================================================================
-    function calcUSNavy(sex, height, neck, waist, hip = 0) {
-      if (!height || !neck || !waist) return null;
-      let bf = 0;
-      if (sex === 'female') {
-        if (!hip || waist + hip <= neck) return null;
-        bf = 495 / (1.29579 - 0.35004 * Math.log10(waist + hip - neck) + 0.22100 * Math.log10(height)) - 450;
-      } else {
-        if (waist <= neck) return null;
-        bf = 495 / (1.0324 - 0.19077 * Math.log10(waist - neck) + 0.15456 * Math.log10(height)) - 450;
-      }
-      return Math.max(3, Math.min(60, Math.round(bf * 10) / 10));
-    }
-
-    function updateNavyPreview() {
-      const prof = getActiveProfile();
-      const h = parseFloat(document.getElementById('nvHeight')?.value) || prof.height;
-      const n = parseFloat(document.getElementById('nvNeck')?.value) || 0;
-      const w = parseFloat(document.getElementById('nvWaist')?.value) || 0;
-      const hip = parseFloat(document.getElementById('nvHip')?.value) || 0;
-      const bf = calcUSNavy(prof.sex, h, n, w, hip);
-      const out = document.getElementById('nvResultBox');
-      if (!out) return;
-      if (bf === null) {
-        out.innerHTML = `<span class="text-xs text-muted">Ingresa tus medidas en cm para calcular.</span>`;
-        return;
-      }
-      const lastW = [...prof.progressLog].reverse().find(e => e.weight != null)?.weight || prof.currentWeight;
-      const fatKg = Math.round((lastW * (bf / 100)) * 10) / 10;
-      const leanKg = Math.round((lastW - fatKg) * 10) / 10;
-      out.innerHTML = `
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-xs text-muted">% Grasa estimado (US Navy)</div>
-            <div class="font-display font-bold text-2xl num text-coral">${bf}%</div>
-            <div class="text-[11px] text-muted num">Masa grasa: ${fatKg} kg · Masa magra: ${leanKg} kg</div>
-          </div>
-          <button type="button" onclick="saveProgressEntry(null, ${bf})" class="px-3.5 py-2.5 rounded-xl bg-emeraldOk text-carbon font-display font-bold text-xs">
-            Guardar %
-          </button>
-        </div>
-      `;
-    }
-
-    function saveProgressForm(e) {
-      e.preventDefault();
-      const date = document.getElementById('pgDate').value || getTodayStr();
-      const wVal = document.getElementById('pgWeight').value;
-      const bfVal = document.getElementById('pgBF').value;
-      const weight = wVal !== '' ? parseFloat(wVal) : null;
-      const bodyFat = bfVal !== '' ? parseFloat(bfVal) : null;
-      if (weight === null && bodyFat === null) {
-        showToast('Ingresa al menos peso o % grasa', 'error');
-        return;
-      }
-      saveProgressEntry(weight, bodyFat, date);
-    }
-
-    function saveProgressEntry(weight, bodyFat, dateStr = getTodayStr()) {
-      const prof = getActiveProfile();
-      const existing = prof.progressLog.find(e => e.date === dateStr);
-      if (existing) {
-        if (weight !== null) existing.weight = weight;
-        if (bodyFat !== null) existing.bodyFat = bodyFat;
-      } else {
-        prof.progressLog.push({ id: 'pl_' + Date.now(), date: dateStr, weight, bodyFat });
-        prof.progressLog.sort((a, b) => a.date.localeCompare(b.date));
-      }
-      if (weight !== null) prof.currentWeight = weight;
-      saveState();
-      showToast('Medición guardada en tu mapa de progreso', 'success');
-      render();
-    }
-
-    function buildSvgLineChart(pointsData, targetVal, unit, strokeColor) {
-      if (pointsData.length === 0) {
-        return `<div class="h-32 flex items-center justify-center text-xs text-muted border border-dashed border-borderSubtle rounded-xl">Sin mediciones registradas aún.</div>`;
-      }
-      const recent = pointsData.slice(-12);
-      const vals = recent.map(p => p.val);
-      const minV = Math.min(...vals, targetVal ?? vals[0]) - 1;
-      const maxV = Math.max(...vals, targetVal ?? vals[0]) + 1;
-      const range = Math.max(1, maxV - minV);
-      const W = 320, H = 120, padX = 24, padY = 18;
-      const pts = recent.map((p, i) => ({
-        x: recent.length === 1 ? W / 2 : padX + (i / (recent.length - 1)) * (W - padX * 2),
-        y: padY + ((maxV - p.val) / range) * (H - padY * 2),
-        val: p.val
-      }));
-      const targetY = targetVal != null ? padY + ((maxV - targetVal) / range) * (H - padY * 2) : null;
-
-      return `
-        <svg viewBox="0 0 ${W} ${H}" class="w-full h-32 overflow-visible">
-          ${targetY !== null ? `
-            <line x1="${padX}" y1="${targetY.toFixed(1)}" x2="${W - padX}" y2="${targetY.toFixed(1)}" stroke="#2EC4B6" stroke-width="1.2" stroke-dasharray="4 4"/>
-            <text x="${W - padX}" y="${(targetY - 4).toFixed(1)}" text-anchor="end" fill="#2EC4B6" font-size="9" font-family="Space Grotesk">Meta ${targetVal}${unit}</text>
-          ` : ''}
-          ${pts.length > 1 ? `<polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" />` : ''}
-          ${pts.map(p => `
-            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="${strokeColor}" stroke="#1D1D21" stroke-width="2"/>
-            <text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" fill="#FAFAFA" font-size="9" font-family="Space Grotesk">${p.val}</text>
-          `).join('')}
-        </svg>
-      `;
-    }
-
-    function renderProgressTab() {
-      const prof = getActiveProfile();
-      const wPoints = prof.progressLog.filter(e => e.weight != null).map(e => ({ date: e.date, val: e.weight }));
-      const bfPoints = prof.progressLog.filter(e => e.bodyFat != null).map(e => ({ date: e.date, val: e.bodyFat }));
-
-      const logRows = [...prof.progressLog].reverse().map(e => `
-        <div class="flex items-center justify-between py-2 border-b border-borderSubtle/50 last:border-0 text-xs">
-          <span class="num text-muted">${e.date}</span>
-          <div class="flex items-center gap-3 num font-semibold">
-            <span>${e.weight != null ? e.weight + ' kg' : '—'}</span>
-            <span class="text-coral">${e.bodyFat != null ? e.bodyFat + '%' : '—'}</span>
-            <button onclick="getActiveProfile().progressLog=getActiveProfile().progressLog.filter(x=>x.id!=='${e.id}');saveState();render();" class="text-muted hover:text-coral">✕</button>
-          </div>
-        </div>
-      `).join('');
-
-      const gymHistoryRows = prof.workoutHistory.length === 0
-        ? `<p class="text-xs text-muted text-center py-3">Aún no hay sesiones de Gym guardadas.</p>`
-        : prof.workoutHistory.slice(0, 10).map(w => `
-            <div class="flex items-center justify-between py-2.5 border-b border-borderSubtle/50 last:border-0 text-xs">
-              <div>
-                <div class="font-display font-bold text-offwhite">${escapeHtml(w.dayLabel)} <span class="text-muted font-normal num">· ${w.date}</span></div>
-                <div class="text-emeraldOk num mt-0.5">${w.volume.toLocaleString('es-CL')} kg · ${w.setsCompleted} series · ${w.repsCompleted || 0} reps</div>
-              </div>
-              <button onclick="getActiveProfile().workoutHistory=getActiveProfile().workoutHistory.filter(x=>x.id!=='${w.id}');saveState();render();" class="text-muted hover:text-coral p-1">✕</button>
-            </div>
-          `).join('');
-          </div>
-
-          <!-- Gráficos -->
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-2">
-            <div class="text-xs font-display font-bold text-offwhite">Evolución de Peso (kg)</div>
-            ${buildSvgLineChart(wPoints, prof.targetWeight, 'kg', '#E63946')}
-          </div>
-
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-2">
-            <div class="text-xs font-display font-bold text-offwhite">Evolución de % Grasa Corporal</div>
-            ${buildSvgLineChart(bfPoints, prof.targetBodyFat, '%', '#F4A261')}
-          </div>
-
-          <!-- Calculadora US Navy -->
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-3">
-            <h3 class="font-display font-bold text-sm text-offwhite">Calculadora % Grasa (US Navy · ${prof.sex === 'female' ? 'Mujer' : 'Hombre'})</h3>
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="text-[10px] text-muted block mb-1">Altura (cm)</label>
-                <input id="nvHeight" type="number" value="${prof.height}" oninput="updateNavyPreview()" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-sm num text-offwhite" />
-              </div>
-              <div>
-                <label class="text-[10px] text-muted block mb-1">Cuello (cm)</label>
-                <input id="nvNeck" type="number" step="0.5" placeholder="Ej: 41" oninput="updateNavyPreview()" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-sm num text-offwhite" />
-              </div>
-              <div>
-                <label class="text-[10px] text-muted block mb-1">Cintura (cm)</label>
-                <input id="nvWaist" type="number" step="0.5" placeholder="Ej: 102" oninput="updateNavyPreview()" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-sm num text-offwhite" />
-              </div>
-              ${prof.sex === 'female' ? `
-                <div class="col-span-3">
-                  <label class="text-[10px] text-muted block mb-1">Cadera (cm)</label>
-                  <input id="nvHip" type="number" step="0.5" placeholder="Ej: 98" oninput="updateNavyPreview()" class="w-full bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-sm num text-offwhite" />
-                </div>
-              ` : ''}
-            </div>
-            <div id="nvResultBox" class="bg-carbon border border-borderSubtle/70 rounded-xl p-3">
-              <span class="text-xs text-muted">Ingresa tus medidas en cm para calcular tu % de grasa.</span>
-            </div>
-          </div>
-
-          <!-- Registro manual -->
-          <form onsubmit="saveProgressForm(event)" class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-2.5">
-            <h3 class="font-display font-bold text-xs uppercase tracking-wider text-muted">Registrar Medición</h3>
-            <div class="grid grid-cols-3 gap-2">
-              <input id="pgDate" type="date" value="${getTodayStr()}" class="bg-carbon border border-borderSubtle rounded-xl px-2 py-2 text-xs num text-offwhite" />
-              <input id="pgWeight" type="number" step="0.1" placeholder="Peso (kg)" class="bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-xs num text-offwhite" />
-              <input id="pgBF" type="number" step="0.1" placeholder="% Grasa" class="bg-carbon border border-borderSubtle rounded-xl px-2.5 py-2 text-xs num text-offwhite" />
-            </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-coral hover:bg-coralHover text-white font-display font-bold text-xs">Guardar en Mapa</button>
-          </form>
-
-          <!-- Historial -->
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-4">
-            <h3 class="font-display font-bold text-xs uppercase tracking-wider text-muted mb-2">Historial Corporal (${prof.progressLog.length})</h3>
-            ${logRows || '<p class="text-xs text-muted text-center py-3">Sin registros.</p>'}
-          </div>
-
-          <!-- Historial de Sesiones de Gym -->
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-4">
-            <h3 class="font-display font-bold text-xs uppercase tracking-wider text-muted mb-2">Historial de Gym (${prof.workoutHistory.length})</h3>
-            ${gymHistoryRows}
-          </div>
-
-          <!-- Respaldo rápido JSON -->
-          <div class="bg-surface border border-borderSubtle rounded-2xl p-4 space-y-2.5">
-            <h3 class="font-display font-bold text-xs uppercase tracking-wider text-muted">Respaldo Completo (JSON)</h3>
-            <div class="grid grid-cols-2 gap-2">
-              <button onclick="exportBackupJson()" class="py-2.5 px-3 rounded-xl bg-surface2 border border-borderSubtle hover:border-emeraldOk text-offwhite font-display font-semibold text-xs">
-                Exportar JSON
-              </button>
-              <label class="py-2.5 px-3 rounded-xl bg-surface2 border border-borderSubtle hover:border-coral text-offwhite font-display font-semibold text-xs text-center cursor-pointer">
-                Importar JSON
-                <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
-              </label>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // 10. AJUSTES Y RESPALDO JSON
-    // =========================================================================
-    function openSettingsModal() {
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-lg text-offwhite">Ajustes y Respaldo</h3>
-            <button onclick="closeModal()" class="text-muted hover:text-offwhite p-1">✕</button>
-          </div>
-          <p class="text-xs text-muted">Todos tus perfiles, despensa, recetas e historial se guardan automáticamente en este dispositivo.</p>
-          <div class="grid grid-cols-1 gap-2.5">
-            <button onclick="exportBackupJson()" class="w-full py-3 rounded-xl bg-surface2 border border-borderSubtle hover:border-emeraldOk text-offwhite font-display font-semibold text-sm">
-              Descargar Respaldo Completo (.json)
-            </button>
-            <label class="w-full py-3 rounded-xl bg-surface2 border border-borderSubtle hover:border-coral text-offwhite font-display font-semibold text-sm text-center cursor-pointer block">
-              Importar Respaldo (.json)
-              <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
-            </label>
-            <button onclick="resetFactoryData()" class="w-full py-3 rounded-xl bg-coral/10 border border-coral/40 hover:bg-coral hover:text-white text-coral font-display font-semibold text-sm mt-2">
-              Reiniciar Datos de Fábrica
-            </button>
-          </div>
-        </div>
-      `);
-    }
-
-    function exportBackupJson() {
-      try {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `respaldo-modo-combate-v2-${getTodayStr()}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('Respaldo JSON descargado', 'success');
-      } catch (e) {
-        showToast('Error al exportar JSON', 'error');
-      }
-    }
-
-    function importBackupJson(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed || !Array.isArray(parsed.profiles)) throw new Error('Inválido');
-          state = { ...getDefaultState(), ...parsed };
-          saveState();
-          closeModal();
-          showToast('Respaldo importado con éxito', 'success');
-          render();
-        } catch (err) {
-          showToast('Archivo JSON inválido', 'error');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function resetFactoryData() {
-      localStorage.removeItem(STORAGE_KEY);
-      state = getDefaultState();
-      saveState();
-      closeModal();
-      showToast('Aplicación reiniciada de fábrica', 'warn');
-      render();
-    }
-
-    // =========================================================================
-    // 11. INICIALIZACIÓN
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      applyThemeForTab(activeTab);
-      updateTimerUI();
-      render();
-    });
-  </script>
+  }
+</script>
 </body>
 </html>
-```
