@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pragmafit-v1';
+const CACHE_NAME = 'pragmafit-v2';
 const ASSETS = [
   './',
   './index.html',
