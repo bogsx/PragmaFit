@@ -1496,7 +1496,7 @@
     const p = getActiveProfile();
     const logs = state.progressLogs[p.id] || [];
     const lastWeight = logs.length ? `${logs[logs.length - 1].weight} kg` : 'Sin registro';
-    const text = `📋 *FICHA PRAGMAFIT - ${p.name.toUpperCase()}*\n` +
+    const text = `📋 *FICHA - ${p.name.toUpperCase()}*\n` +
       `• Altura: ${p.height} cm | Sexo: ${p.sex === 'M' ? 'Hombre' : 'Mujer'}\n` +
       `• Peso actual: ${lastWeight} → Meta: ${p.targetWeight} kg\n` +
       `• Objetivo diario: ${p.kcal} kcal\n` +
@@ -2219,7 +2219,7 @@
       );
       output = [header, ...rows].join('\n');
     } else {
-      const title = scope === 'low' ? '🛒 *LISTA DE FALTANTES (PRAGMAFIT)*' : '📦 *INVENTARIO DESPENSA (PRAGMAFIT)*';
+      const title = scope === 'low' ? '🛒 *LISTA DE FALTANTES*' : '📦 *INVENTARIO DESPENSA)*';
       const groups = {};
       sorted.forEach(x => {
         const k = groupBy === 'type' ? (x.type || 'Otros') : (x.location || 'Despensa / Mueble');
