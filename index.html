@@ -64,7 +64,6 @@
       min-height: 100vh;
     }
 
-    /* Header */
     header {
       position: sticky;
       top: 0;
@@ -118,6 +117,39 @@
       border-color: var(--accent);
     }
 
+    /* Input con botón X para limpiar */
+    .input-clear-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-clear-wrap input {
+      width: 100%;
+      padding-right: 32px;
+    }
+
+    .input-clear-btn {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 800;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .input-clear-btn:active {
+      background-color: var(--border);
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
@@ -159,7 +191,6 @@
       width: 100%;
     }
 
-    /* Container & Sections */
     main {
       max-width: 680px;
       margin: 0 auto;
@@ -196,11 +227,23 @@
       align-items: center;
       margin-bottom: 10px;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .card-title {
       font-weight: 800;
       font-size: 1rem;
+    }
+
+    .group-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin: 14px 0 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed var(--border);
     }
 
     .badge {
@@ -229,7 +272,6 @@
       line-height: 1.4;
     }
 
-    /* Tabs / Subnav */
     .pills {
       display: flex;
       gap: 6px;
@@ -261,7 +303,6 @@
       border-color: var(--accent);
     }
 
-    /* Gym Live Session Banner */
     .live-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -287,7 +328,6 @@
       text-transform: uppercase;
     }
 
-    /* Exercise Set Rows */
     .set-row {
       display: grid;
       grid-template-columns: 34px 1fr 1fr 44px;
@@ -326,7 +366,6 @@
       border-color: var(--accent);
     }
 
-    /* Rest Timer Floating Bar */
     .timer-bar {
       position: fixed;
       bottom: 70px;
@@ -349,7 +388,6 @@
       display: flex;
     }
 
-    /* Progress Bars (Nutri) */
     .macro-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -389,7 +427,6 @@
       background-color: var(--secondary);
     }
 
-    /* Lists */
     .list-item {
       display: flex;
       justify-content: space-between;
@@ -404,7 +441,6 @@
       padding-bottom: 0;
     }
 
-    /* Forms */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -424,7 +460,6 @@
       margin-bottom: 3px;
     }
 
-    /* Bottom Navigation */
     nav.bottom-nav {
       position: fixed;
       bottom: 0;
@@ -461,7 +496,6 @@
       color: var(--accent);
     }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -489,7 +523,6 @@
       padding: 16px;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       top: 66px;
@@ -620,14 +653,14 @@
           <div class="macro-item">
             <div class="macro-top">
               <span>Carbos</span>
-              <span id="txt-carb">0 / 160g</span>
+              <span id="txt-carb">0 / 200g</span>
             </div>
             <div class="bar-bg"><div class="bar-fill" id="bar-carb" style="width:0%"></div></div>
           </div>
           <div class="macro-item">
             <div class="macro-top">
               <span>Grasas</span>
-              <span id="txt-fat">0 / 80g</span>
+              <span id="txt-fat">0 / 65g</span>
             </div>
             <div class="bar-bg"><div class="bar-fill bronze" id="bar-fat" style="width:0%"></div></div>
           </div>
@@ -689,18 +722,52 @@
       </div>
     </section>
 
-    <!-- ==================== VISTA 3: DESPENSA ==================== -->
+    <!-- ==================== VISTA 3: DESPENSA (V2.5) ==================== -->
     <section id="view-pantry" class="view">
-      <div class="card">
-        <div class="card-header">
-          <span class="card-title">Inventario de Despensa</span>
-          <button class="btn btn-sm" onclick="openPantryModal()">+ Agregar Stock</button>
+      <div class="pills">
+        <button class="pill active" id="pill-pantry-stock" onclick="switchPantryTab('stock')">📦 Inventario</button>
+        <button class="pill" id="pill-pantry-stats" onclick="switchPantryTab('stats')">📊 Consumo</button>
+      </div>
+
+      <!-- Subvista Stock -->
+      <div id="pantry-sub-stock">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Despensa</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-bronze btn-sm" onclick="openConsumeModal()">📉 Consumido</button>
+              <button class="btn btn-sm" onclick="openPantryModal()">+ Agregar</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+            <select id="pantry-group-by" onchange="renderPantry()" style="flex:1; font-size:0.82rem;">
+              <option value="type">Agrupar por: Tipo</option>
+              <option value="location">Agrupar por: Lugar</option>
+              <option value="none">Sin agrupar</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="openCopyPantryModal()">📋 Copiar</button>
+            <button class="btn btn-ghost btn-sm" onclick="exportPantryJSON()">⬇️ JSON</button>
+          </div>
+
+          <div id="pantry-list"></div>
         </div>
-        <div style="display:flex; gap:8px; margin-bottom:6px;">
-          <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="exportPantryText('all')">📋 Copiar Todo (Texto)</button>
-          <button class="btn btn-bronze btn-sm" style="flex:1;" onclick="exportPantryText('low')">🛒 Lista Faltantes</button>
+      </div>
+
+      <!-- Subvista Estadísticas de Consumo -->
+      <div id="pantry-sub-stats" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Registro de Consumo</span>
+            <button class="btn btn-bronze btn-sm" onclick="openConsumeModal()">+ Registrar</button>
+          </div>
+          <div class="pills" style="margin-bottom:8px;">
+            <button class="pill active" id="stat-btn-week" onclick="setConsumptionPeriod('week')">Semana (7d)</button>
+            <button class="pill" id="stat-btn-month" onclick="setConsumptionPeriod('month')">Este Mes</button>
+            <button class="pill" id="stat-btn-total" onclick="setConsumptionPeriod('total')">Total</button>
+          </div>
+          <div id="consumption-stats-list"></div>
         </div>
-        <div id="pantry-list"></div>
       </div>
     </section>
 
@@ -720,7 +787,6 @@
 
     <!-- ==================== VISTA 5: PROGRESO ==================== -->
     <section id="view-progress" class="view">
-      <!-- Registro de Peso y Grasa -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">Mapa de Progreso</span>
@@ -749,7 +815,6 @@
         <div id="progress-history-list" style="margin-top:12px;"></div>
       </div>
 
-      <!-- Calculadora US Navy % Grasa -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">Calculadora % Grasa (US Navy)</span>
@@ -772,7 +837,6 @@
         <div id="navy-result" class="muted" style="margin-top:8px; font-weight:700;"></div>
       </div>
 
-      <!-- Historial de Sesiones Gym -->
       <div class="card">
         <div class="card-header">
           <span class="card-title">Historial de Entrenamientos</span>
@@ -781,13 +845,12 @@
         <div id="gym-history-list"></div>
       </div>
 
-      <!-- Respaldo JSON -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Respaldo de Datos</span>
+          <span class="card-title">Respaldo Completo de Datos</span>
         </div>
         <div style="display:flex; gap:8px;">
-          <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="exportJSON()">⬇️ Exportar JSON</button>
+          <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="exportJSON()">⬇️ Exportar Todo</button>
           <label class="btn btn-ghost btn-sm" style="flex:1; margin:0;">
             ⬆️ Importar JSON
             <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;" />
@@ -884,23 +947,38 @@
       <div class="form-grid">
         <div class="form-full">
           <label class="field-lbl">Nombre y Porción (ej: Atún lomitos 1 lata)</label>
-          <input type="text" id="prod-name" style="width:100%;" />
+          <div class="input-clear-wrap">
+            <input type="text" id="prod-name" />
+            <button type="button" class="input-clear-btn" onclick="clearField('prod-name')">✕</button>
+          </div>
         </div>
         <div>
           <label class="field-lbl">Calorías (kcal)</label>
-          <input type="number" id="prod-kcal" style="width:100%;" />
+          <div class="input-clear-wrap">
+            <input type="number" id="prod-kcal" />
+            <button type="button" class="input-clear-btn" onclick="clearField('prod-kcal')">✕</button>
+          </div>
         </div>
         <div>
           <label class="field-lbl">Proteína (g)</label>
-          <input type="number" id="prod-prot" step="0.1" style="width:100%;" />
+          <div class="input-clear-wrap">
+            <input type="number" id="prod-prot" step="0.1" />
+            <button type="button" class="input-clear-btn" onclick="clearField('prod-prot')">✕</button>
+          </div>
         </div>
         <div>
           <label class="field-lbl">Carbos (g)</label>
-          <input type="number" id="prod-carb" step="0.1" style="width:100%;" />
+          <div class="input-clear-wrap">
+            <input type="number" id="prod-carb" step="0.1" />
+            <button type="button" class="input-clear-btn" onclick="clearField('prod-carb')">✕</button>
+          </div>
         </div>
         <div>
           <label class="field-lbl">Grasas (g)</label>
-          <input type="number" id="prod-fat" step="0.1" style="width:100%;" />
+          <div class="input-clear-wrap">
+            <input type="number" id="prod-fat" step="0.1" />
+            <button type="button" class="input-clear-btn" onclick="clearField('prod-fat')">✕</button>
+          </div>
         </div>
         <div class="form-full">
           <label class="field-lbl">Vincular a ítem de despensa (opcional)</label>
@@ -911,32 +989,116 @@
     </div>
   </div>
 
-  <!-- Modal Despensa -->
+  <!-- Modal Despensa (Crear / Editar) -->
   <div id="modal-pantry" class="modal-backdrop">
     <div class="modal">
       <div class="card-header">
-        <span class="card-title">Ítem de Despensa</span>
+        <span class="card-title" id="modal-pantry-title">Nuevo Ítem de Despensa</span>
         <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-pantry')">✕</button>
       </div>
+      <input type="hidden" id="pan-edit-id" />
       <div class="form-grid">
         <div class="form-full">
           <label class="field-lbl">Alimento</label>
-          <input type="text" id="pan-name" placeholder="Ej: Pechuga de pollo" style="width:100%;" />
+          <div class="input-clear-wrap">
+            <input type="text" id="pan-name" placeholder="Ej: Pechuga de pollo" />
+            <button type="button" class="input-clear-btn" onclick="clearField('pan-name')">✕</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-lbl">Tipo / Categoría</label>
+          <select id="pan-type" style="width:100%;">
+            <option value="Proteínas">Proteínas</option>
+            <option value="Carbohidratos">Carbohidratos</option>
+            <option value="Lácteos">Lácteos</option>
+            <option value="Verduras y Frutas">Verduras y Frutas</option>
+            <option value="Grasas y Salsas">Grasas y Salsas</option>
+            <option value="Bebidas y Snacks">Bebidas y Snacks</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl">Lugar de Almac.</label>
+          <select id="pan-location" style="width:100%;">
+            <option value="Despensa / Mueble">Despensa / Mueble</option>
+            <option value="Refrigerador">Refrigerador</option>
+            <option value="Freezer">Freezer</option>
+          </select>
         </div>
         <div>
           <label class="field-lbl">Cantidad Actual</label>
-          <input type="number" id="pan-qty" step="0.1" value="1" style="width:100%;" />
+          <div class="input-clear-wrap">
+            <input type="number" id="pan-qty" step="0.1" />
+            <button type="button" class="input-clear-btn" onclick="clearField('pan-qty')">✕</button>
+          </div>
         </div>
         <div>
-          <label class="field-lbl">Unidad (ej: un, kg, latas)</label>
-          <input type="text" id="pan-unit" value="un" style="width:100%;" />
+          <label class="field-lbl">Unidad (un, kg, latas)</label>
+          <div class="input-clear-wrap">
+            <input type="text" id="pan-unit" />
+            <button type="button" class="input-clear-btn" onclick="clearField('pan-unit')">✕</button>
+          </div>
         </div>
         <div class="form-full">
-          <label class="field-lbl">Alerta stock bajo cuando sea menor o igual a:</label>
-          <input type="number" id="pan-min" step="0.1" value="2" style="width:100%;" />
+          <label class="field-lbl">Alerta stock bajo cuando sea ≤ a:</label>
+          <div class="input-clear-wrap">
+            <input type="number" id="pan-min" step="0.1" />
+            <button type="button" class="input-clear-btn" onclick="clearField('pan-min')">✕</button>
+          </div>
         </div>
       </div>
       <button class="btn btn-block" onclick="savePantryItem()">Guardar en Despensa</button>
+    </div>
+  </div>
+
+  <!-- Modal Registrar Consumo (Manual o desde Receta) -->
+  <div id="modal-consume" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title">Registrar Consumido</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-consume')">✕</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="field-lbl">Cargar desde una receta (opcional, editable)</label>
+        <div style="display:flex; gap:6px;">
+          <select id="consume-recipe-sel" style="flex:1;"></select>
+          <button class="btn btn-ghost btn-sm" onclick="applyRecipeToConsume()">Cargar</button>
+        </div>
+      </div>
+      <label class="field-lbl">Productos sacados de despensa</label>
+      <div id="consume-rows"></div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="addConsumeRow()">+ Agregar otro producto</button>
+      <button class="btn btn-block" style="margin-top:12px;" onclick="confirmConsume()">Confirmar y Descontar Stock</button>
+    </div>
+  </div>
+
+  <!-- Modal Copiar Despensa (Excel o Texto) -->
+  <div id="modal-copy-pantry" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title">Copiar Despensa</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-copy-pantry')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-full">
+          <label class="field-lbl">Qué incluir</label>
+          <select id="copy-pantry-scope" style="width:100%;">
+            <option value="all">Todo el inventario</option>
+            <option value="low">Solo faltantes (stock bajo)</option>
+          </select>
+        </div>
+        <div class="form-full">
+          <label class="field-lbl">Ordenar / Categorizar por</label>
+          <select id="copy-pantry-group" style="width:100%;">
+            <option value="type">Tipo de alimento</option>
+            <option value="location">Lugar de almacenamiento</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn" style="flex:1;" onclick="executeCopyPantry('text')">📝 Copiar Texto</button>
+        <button class="btn btn-bronze" style="flex:1;" onclick="executeCopyPantry('excel')">📊 Formato Excel</button>
+      </div>
     </div>
   </div>
 
@@ -950,10 +1112,13 @@
       <div class="form-grid">
         <div class="form-full">
           <label class="field-lbl">Nombre de la Receta</label>
-          <input type="text" id="rec-name" placeholder="Ej: Pollo teriyaki con arroz" style="width:100%;" />
+          <div class="input-clear-wrap">
+            <input type="text" id="rec-name" placeholder="Ej: Pollo teriyaki con arroz" />
+            <button type="button" class="input-clear-btn" onclick="clearField('rec-name')">✕</button>
+          </div>
         </div>
         <div>
-          <label class="field-lbl">Platos / Personas que rinde</label>
+          <label class="field-lbl">Platos que rinde</label>
           <input type="number" id="rec-servings" value="2" min="1" style="width:100%;" />
         </div>
         <div>
@@ -989,7 +1154,7 @@
         <span class="card-title" id="serve-title">Servir Receta</span>
         <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-serve')">✕</button>
       </div>
-      <p class="muted" style="margin-bottom:10px;">Indica cuántos platos consumirá cada perfil hoy. Se descontarán los ingredientes de la despensa y se sumarán los macros a cada perfil.</p>
+      <p class="muted" style="margin-bottom:10px;">Indica cuántos platos consumirá cada perfil hoy. Se descontarán los ingredientes de la despensa, se registrará el consumo y se sumarán los macros.</p>
       <div id="serve-profiles-list"></div>
       <button class="btn btn-block" style="margin-top:12px;" onclick="confirmServeRecipe()">Confirmar y Registrar</button>
     </div>
@@ -1005,7 +1170,10 @@
       <div class="form-grid">
         <div class="form-full">
           <label class="field-lbl">Nombre del Ejercicio</label>
-          <input type="text" id="ex-name" placeholder="Ej: Fondos en paralelas" style="width:100%;" />
+          <div class="input-clear-wrap">
+            <input type="text" id="ex-name" placeholder="Ej: Fondos en paralelas" />
+            <button type="button" class="input-clear-btn" onclick="clearField('ex-name')">✕</button>
+          </div>
         </div>
         <div>
           <label class="field-lbl">Series</label>
@@ -1021,7 +1189,10 @@
         </div>
         <div class="form-full">
           <label class="field-lbl">Nota técnica</label>
-          <input type="text" id="ex-note" placeholder="Control excéntrico 2 seg" style="width:100%;" />
+          <div class="input-clear-wrap">
+            <input type="text" id="ex-note" placeholder="Control excéntrico 2 seg" />
+            <button type="button" class="input-clear-btn" onclick="clearField('ex-note')">✕</button>
+          </div>
         </div>
       </div>
       <button class="btn btn-block" onclick="saveNewExercise()">Agregar a Rutina</button>
@@ -1043,8 +1214,8 @@
         targetWeight: 100,
         kcal: 2100,
         prot: 180,
-        carb: 160,
-        fat: 80
+        carb: 200,
+        fat: 65
       }
     ],
     routine: [
@@ -1083,15 +1254,16 @@
       }
     ],
     pantry: [
-      { id: 'pan_1', name: 'Huevos', qty: 18, unit: 'un', min: 6 },
-      { id: 'pan_2', name: 'Pechuga de pollo', qty: 1.5, unit: 'kg', min: 0.5 },
-      { id: 'pan_3', name: 'Atún en agua (lata)', qty: 4, unit: 'un', min: 2 },
-      { id: 'pan_4', name: 'Yogurt Protein Colun', qty: 4, unit: 'un', min: 2 },
-      { id: 'pan_5', name: 'Arroz blanco/integral', qty: 1.5, unit: 'kg', min: 0.5 },
-      { id: 'pan_6', name: 'Fideos / Pasta', qty: 2, unit: 'paq', min: 1 },
-      { id: 'pan_7', name: 'Champiñones', qty: 1, unit: 'bandeja', min: 1 },
-      { id: 'pan_8', name: 'Crema de leche', qty: 1, unit: 'un', min: 1 }
+      { id: 'pan_1', name: 'Huevos', qty: 18, unit: 'un', min: 6, type: 'Proteínas', location: 'Refrigerador' },
+      { id: 'pan_2', name: 'Pechuga de pollo', qty: 1.5, unit: 'kg', min: 0.5, type: 'Proteínas', location: 'Freezer' },
+      { id: 'pan_3', name: 'Atún en agua (lata)', qty: 4, unit: 'un', min: 2, type: 'Proteínas', location: 'Despensa / Mueble' },
+      { id: 'pan_4', name: 'Yogurt Protein Colun', qty: 4, unit: 'un', min: 2, type: 'Lácteos', location: 'Refrigerador' },
+      { id: 'pan_5', name: 'Arroz blanco/integral', qty: 1.5, unit: 'kg', min: 0.5, type: 'Carbohidratos', location: 'Despensa / Mueble' },
+      { id: 'pan_6', name: 'Fideos / Pasta', qty: 2, unit: 'paq', min: 1, type: 'Carbohidratos', location: 'Despensa / Mueble' },
+      { id: 'pan_7', name: 'Champiñones', qty: 1, unit: 'bandeja', min: 1, type: 'Verduras y Frutas', location: 'Refrigerador' },
+      { id: 'pan_8', name: 'Crema de leche', qty: 1, unit: 'un', min: 1, type: 'Lácteos', location: 'Refrigerador' }
     ],
+    consumptionLogs: [], // { date: 'YYYY-MM-DD', pantryId, name, qty, unit }
     products: [
       { id: 'pr_1', name: 'Huevo entero (1 un)', kcal: 72, prot: 6.3, carb: 0.4, fat: 5.0, pantryId: 'pan_1', pantryStep: 1 },
       { id: 'pr_2', name: 'Pechuga de pollo (150g crudo)', kcal: 165, prot: 31.0, carb: 0, fat: 3.6, pantryId: 'pan_2', pantryStep: 0.15 },
@@ -1130,7 +1302,7 @@
         ]
       }
     ],
-    nutriLogs: {}, // key: `${profileId}_${YYYY-MM-DD}` -> { items: [], water: 0 }
+    nutriLogs: {},
     progressLogs: {
       p_diego: [
         { date: '2026-12-13', weight: 115.0, bf: null }
@@ -1143,13 +1315,22 @@
   let timerInterval = null;
   let timerSeconds = 0;
   let activeRecipeToServe = null;
+  let consumptionPeriod = 'week';
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
       const parsed = JSON.parse(raw);
-      return { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
+      const merged = { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
+      if (!Array.isArray(merged.consumptionLogs)) merged.consumptionLogs = [];
+      // Compatibilidad con ítems antiguos de despensa sin tipo/lugar
+      merged.pantry = (merged.pantry || []).map(item => ({
+        ...item,
+        type: item.type || 'Otros',
+        location: item.location || 'Despensa / Mueble'
+      }));
+      return merged;
     } catch (e) {
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
@@ -1163,6 +1344,14 @@
     const d = new Date();
     const off = d.getTimezoneOffset();
     return new Date(d.getTime() - off * 60000).toISOString().split('T')[0];
+  }
+
+  function clearField(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.value = '';
+      el.focus();
+    }
   }
 
   function showToast(msg) {
@@ -1190,7 +1379,7 @@
 
     if (viewName === 'gym') renderGym();
     if (viewName === 'nutri') renderNutri();
-    if (viewName === 'pantry') renderPantry();
+    if (viewName === 'pantry') { renderPantry(); renderConsumptionStats(); }
     if (viewName === 'recipes') renderRecipes();
     if (viewName === 'progress') renderProgress();
   }
@@ -1384,7 +1573,6 @@
       volume: Math.round(totalVol)
     });
 
-    // Reiniciar checks para la próxima sesión manteniendo pesos/reps logrados
     day.exercises.forEach(ex => ex.sets.forEach(s => s.done = false));
     saveState();
     renderGym();
@@ -1392,6 +1580,11 @@
   }
 
   function openExerciseModal() {
+    document.getElementById('ex-name').value = '';
+    document.getElementById('ex-sets').value = '3';
+    document.getElementById('ex-reps').value = '8-12';
+    document.getElementById('ex-weight').value = '10';
+    document.getElementById('ex-note').value = '';
     document.getElementById('modal-exercise').classList.add('open');
   }
 
@@ -1505,13 +1698,11 @@
 
     document.getElementById('water-val').textContent = rec.water;
 
-    // Select de productos
     const sel = document.getElementById('nutri-product-select');
     sel.innerHTML = state.products.map(pr =>
       `<option value="${pr.id}">${pr.name} (${pr.kcal} kcal · ${pr.prot}g P)</option>`
     ).join('');
 
-    // Logs del día
     document.getElementById('nutri-log-count').textContent = `${rec.items.length} items`;
     const logsList = document.getElementById('nutri-logs-list');
     logsList.innerHTML = rec.items.length ? rec.items.map((it, idx) => `
@@ -1524,7 +1715,6 @@
       </div>
     `).join('') : '<div class="muted">Sin alimentos registrados en esta fecha.</div>';
 
-    // Tabla de productos base
     document.getElementById('products-table-list').innerHTML = state.products.map((pr, idx) => `
       <div class="list-item">
         <div>
@@ -1567,7 +1757,9 @@
     if (deduct && pr.pantryId && pr.pantryStep > 0) {
       const pan = state.pantry.find(x => x.id === pr.pantryId);
       if (pan) {
-        pan.qty = Math.max(0, +(pan.qty - (pr.pantryStep * qty)).toFixed(2));
+        const used = +(pr.pantryStep * qty).toFixed(2);
+        pan.qty = Math.max(0, +(pan.qty - used).toFixed(2));
+        recordConsumption(pan, used, date);
       }
     }
 
@@ -1577,6 +1769,7 @@
   }
 
   function removeNutriLog(idx) {
+    if (!confirm('¿Eliminar este registro del día?')) return;
     const p = getActiveProfile();
     const date = document.getElementById('nutri-date').value || todayStr();
     const rec = getNutriDayRecord(p.id, date);
@@ -1586,6 +1779,11 @@
   }
 
   function openProductModal() {
+    document.getElementById('prod-name').value = '';
+    document.getElementById('prod-kcal').value = '';
+    document.getElementById('prod-prot').value = '';
+    document.getElementById('prod-carb').value = '';
+    document.getElementById('prod-fat').value = '';
     const sel = document.getElementById('prod-pantry-link');
     sel.innerHTML = `<option value="">-- No descontar de despensa --</option>` +
       state.pantry.map(pan => `<option value="${pan.id}">${pan.name} (${pan.unit})</option>`).join('');
@@ -1612,78 +1810,338 @@
   }
 
   function deleteProduct(idx) {
+    const pr = state.products[idx];
+    if (!confirm(`¿Seguro que quieres borrar "${pr.name}" de tu tabla?`)) return;
     state.products.splice(idx, 1);
     saveState();
     renderNutri();
   }
 
-  /* ==================== DESPENSA ==================== */
+  /* ==================== DESPENSA (V2.5) ==================== */
+  function switchPantryTab(tab) {
+    document.getElementById('pantry-sub-stock').style.display = tab === 'stock' ? 'block' : 'none';
+    document.getElementById('pantry-sub-stats').style.display = tab === 'stats' ? 'block' : 'none';
+    document.getElementById('pill-pantry-stock').classList.toggle('active', tab === 'stock');
+    document.getElementById('pill-pantry-stats').classList.toggle('active', tab === 'stats');
+    if (tab === 'stats') renderConsumptionStats();
+  }
+
   function renderPantry() {
     const list = document.getElementById('pantry-list');
-    list.innerHTML = state.pantry.length ? state.pantry.map((item, idx) => {
+    if (!state.pantry.length) {
+      list.innerHTML = '<div class="muted">Despensa vacía.</div>';
+      return;
+    }
+
+    const groupBy = document.getElementById('pantry-group-by').value;
+
+    const renderRow = (item) => {
       const isLow = item.qty <= item.min;
       return `
         <div class="list-item">
-          <div>
-            <strong>${item.name}</strong>
-            <span class="badge ${isLow ? 'badge-warn' : 'badge-ok'}" style="margin-left:6px;">
-              ${item.qty} ${item.unit} ${isLow ? '· Bajo' : ''}
-            </span>
+          <div style="flex:1;">
+            <div>
+              <strong>${item.name}</strong>
+              <span class="badge ${isLow ? 'badge-warn' : 'badge-ok'}" style="margin-left:6px;">
+                ${item.qty} ${item.unit}${isLow ? ' · Bajo' : ''}
+              </span>
+            </div>
+            <div class="muted" style="font-size:0.75rem; margin-top:2px;">
+              ${item.type || 'Otros'} · ${item.location || 'Despensa / Mueble'}
+            </div>
           </div>
-          <div style="display:flex; gap:5px;">
-            <button class="btn btn-ghost btn-sm" onclick="adjustPantry(${idx}, -1)">-</button>
-            <button class="btn btn-ghost btn-sm" onclick="adjustPantry(${idx}, 1)">+</button>
-            <button class="btn btn-ghost btn-sm" onclick="deletePantry(${idx})">🗑</button>
+          <div style="display:flex; gap:4px; flex-shrink:0;">
+            <button class="btn btn-ghost btn-sm" onclick="adjustPantry('${item.id}', -1)">-</button>
+            <button class="btn btn-ghost btn-sm" onclick="adjustPantry('${item.id}', 1)">+</button>
+            <button class="btn btn-ghost btn-sm" onclick="openPantryModal('${item.id}')">✏️</button>
+            <button class="btn btn-ghost btn-sm" onclick="deletePantry('${item.id}')">🗑</button>
           </div>
         </div>
       `;
-    }).join('') : '<div class="muted">Despensa vacía.</div>';
+    };
+
+    if (groupBy === 'none') {
+      list.innerHTML = state.pantry.map(renderRow).join('');
+      return;
+    }
+
+    const groups = {};
+    state.pantry.forEach(item => {
+      const key = groupBy === 'type' ? (item.type || 'Otros') : (item.location || 'Despensa / Mueble');
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(item);
+    });
+
+    list.innerHTML = Object.keys(groups).sort().map(gKey => `
+      <div class="group-title">${gKey} (${groups[gKey].length})</div>
+      ${groups[gKey].map(renderRow).join('')}
+    `).join('');
   }
 
-  function adjustPantry(idx, delta) {
-    state.pantry[idx].qty = Math.max(0, +(state.pantry[idx].qty + delta).toFixed(2));
+  function adjustPantry(id, delta) {
+    const item = state.pantry.find(x => x.id === id);
+    if (!item) return;
+    item.qty = Math.max(0, +(item.qty + delta).toFixed(2));
     saveState();
     renderPantry();
   }
 
-  function deletePantry(idx) {
-    state.pantry.splice(idx, 1);
+  function deletePantry(id) {
+    const item = state.pantry.find(x => x.id === id);
+    if (!item) return;
+    if (!confirm(`¿Seguro que quieres eliminar "${item.name}" de tu despensa?`)) return;
+    state.pantry = state.pantry.filter(x => x.id !== id);
     saveState();
     renderPantry();
+    showToast('Producto eliminado');
   }
 
-  function openPantryModal() {
+  function openPantryModal(editId = null) {
+    if (editId) {
+      const item = state.pantry.find(x => x.id === editId);
+      if (!item) return;
+      document.getElementById('modal-pantry-title').textContent = 'Editar Ítem de Despensa';
+      document.getElementById('pan-edit-id').value = item.id;
+      document.getElementById('pan-name').value = item.name;
+      document.getElementById('pan-type').value = item.type || 'Otros';
+      document.getElementById('pan-location').value = item.location || 'Despensa / Mueble';
+      document.getElementById('pan-qty').value = item.qty;
+      document.getElementById('pan-unit').value = item.unit;
+      document.getElementById('pan-min').value = item.min;
+    } else {
+      document.getElementById('modal-pantry-title').textContent = 'Nuevo Ítem de Despensa';
+      document.getElementById('pan-edit-id').value = '';
+      document.getElementById('pan-name').value = '';
+      document.getElementById('pan-type').value = 'Proteínas';
+      document.getElementById('pan-location').value = 'Despensa / Mueble';
+      document.getElementById('pan-qty').value = '1';
+      document.getElementById('pan-unit').value = 'un';
+      document.getElementById('pan-min').value = '2';
+    }
     document.getElementById('modal-pantry').classList.add('open');
   }
 
   function savePantryItem() {
     const name = document.getElementById('pan-name').value.trim();
-    if (!name) return;
-    state.pantry.push({
-      id: 'pan_' + Date.now(),
+    if (!name) {
+      showToast('Escribe un nombre');
+      return;
+    }
+    const editId = document.getElementById('pan-edit-id').value;
+    const payload = {
       name,
+      type: document.getElementById('pan-type').value,
+      location: document.getElementById('pan-location').value,
       qty: parseFloat(document.getElementById('pan-qty').value) || 0,
       unit: document.getElementById('pan-unit').value.trim() || 'un',
       min: parseFloat(document.getElementById('pan-min').value) || 1
-    });
+    };
+
+    if (editId) {
+      const idx = state.pantry.findIndex(x => x.id === editId);
+      if (idx !== -1) state.pantry[idx] = { ...state.pantry[idx], ...payload };
+      showToast('Ítem actualizado');
+    } else {
+      state.pantry.push({ id: 'pan_' + Date.now(), ...payload });
+      showToast('Agregado a despensa');
+    }
+
     saveState();
     closeModal('modal-pantry');
     renderPantry();
-    showToast('Agregado a despensa');
   }
 
-  function exportPantryText(mode) {
-    if (mode === 'low') {
-      const lows = state.pantry.filter(x => x.qty <= x.min);
-      const txt = lows.length
-        ? `🛒 *LISTA DE COMPRAS (PRAGMAFIT)*\n` + lows.map(x => `• ${x.name} (quedan ${x.qty} ${x.unit})`).join('\n')
-        : '✅ No hay faltantes en despensa.';
-      copyToClipboard(txt, 'Lista de faltantes copiada');
-    } else {
-      const txt = `📦 *INVENTARIO DESPENSA (PRAGMAFIT)*\n` +
-        state.pantry.map(x => `• ${x.name}: ${x.qty} ${x.unit}`).join('\n');
-      copyToClipboard(txt, 'Inventario copiado a texto');
+  /* ==================== CONSUMIDO + ESTADÍSTICAS ==================== */
+  function recordConsumption(panItem, qty, date = todayStr()) {
+    if (!panItem || qty <= 0) return;
+    state.consumptionLogs.push({
+      date,
+      pantryId: panItem.id,
+      name: panItem.name,
+      qty: +qty.toFixed(2),
+      unit: panItem.unit
+    });
+  }
+
+  function openConsumeModal() {
+    if (!state.pantry.length) {
+      showToast('Primero agrega productos a tu despensa');
+      return;
     }
+    const recSel = document.getElementById('consume-recipe-sel');
+    recSel.innerHTML = `<option value="">-- Elegir receta (opcional) --</option>` +
+      state.recipes.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+
+    document.getElementById('consume-rows').innerHTML = '';
+    addConsumeRow();
+    document.getElementById('modal-consume').classList.add('open');
+  }
+
+  function addConsumeRow(selectedPantryId = '', qtyVal = 1) {
+    const div = document.createElement('div');
+    div.style.cssText = 'display:grid; grid-template-columns:1fr 78px 34px; gap:6px; margin-top:6px; align-items:center;';
+    div.innerHTML = `
+      <select class="cons-sel">
+        ${state.pantry.map(p => `<option value="${p.id}" ${p.id === selectedPantryId ? 'selected' : ''}>${p.name} (${p.qty} ${p.unit})</option>`).join('')}
+      </select>
+      <input type="number" class="cons-qty" step="0.1" min="0" value="${qtyVal}" />
+      <button type="button" class="btn btn-ghost btn-sm" onclick="this.parentElement.remove()">✕</button>
+    `;
+    document.getElementById('consume-rows').appendChild(div);
+  }
+
+  function applyRecipeToConsume() {
+    const recId = document.getElementById('consume-recipe-sel').value;
+    if (!recId) return;
+    const rec = state.recipes.find(r => r.id === recId);
+    if (!rec || !rec.ingredients.length) {
+      showToast('Esta receta no tiene ingredientes vinculados');
+      return;
+    }
+    document.getElementById('consume-rows').innerHTML = '';
+    rec.ingredients.forEach(ing => {
+      if (state.pantry.some(p => p.id === ing.pantryId)) {
+        addConsumeRow(ing.pantryId, ing.qty);
+      }
+    });
+    showToast('Ingredientes cargados. Edita si necesitas.');
+  }
+
+  function confirmConsume() {
+    const sels = document.querySelectorAll('.cons-sel');
+    const qtys = document.querySelectorAll('.cons-qty');
+    let count = 0;
+
+    sels.forEach((sel, i) => {
+      const qty = parseFloat(qtys[i].value) || 0;
+      if (sel.value && qty > 0) {
+        const pan = state.pantry.find(x => x.id === sel.value);
+        if (pan) {
+          pan.qty = Math.max(0, +(pan.qty - qty).toFixed(2));
+          recordConsumption(pan, qty);
+          count++;
+        }
+      }
+    });
+
+    if (count === 0) {
+      showToast('Ingresa al menos una cantidad mayor a 0');
+      return;
+    }
+
+    saveState();
+    closeModal('modal-consume');
+    renderPantry();
+    renderConsumptionStats();
+    showToast(`Consumo registrado (${count} items)`);
+  }
+
+  function setConsumptionPeriod(period) {
+    consumptionPeriod = period;
+    ['week', 'month', 'total'].forEach(p => {
+      document.getElementById(`stat-btn-${p}`).classList.toggle('active', p === period);
+    });
+    renderConsumptionStats();
+  }
+
+  function renderConsumptionStats() {
+    const container = document.getElementById('consumption-stats-list');
+    const now = new Date();
+    const today = todayStr();
+    const currentMonth = today.slice(0, 7); // YYYY-MM
+
+    const filtered = state.consumptionLogs.filter(log => {
+      if (consumptionPeriod === 'total') return true;
+      if (consumptionPeriod === 'month') return log.date.startsWith(currentMonth);
+      // week: últimos 7 días
+      const d = new Date(log.date + 'T00:00:00');
+      const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+      return diffDays <= 7;
+    });
+
+    if (!filtered.length) {
+      container.innerHTML = '<div class="muted" style="margin-top:8px;">Sin consumos registrados en este período.</div>';
+      return;
+    }
+
+    const totals = {};
+    filtered.forEach(log => {
+      const key = `${log.name}__${log.unit}`;
+      if (!totals[key]) totals[key] = { name: log.name, unit: log.unit, qty: 0 };
+      totals[key].qty = +(totals[key].qty + log.qty).toFixed(2);
+    });
+
+    const sorted = Object.values(totals).sort((a, b) => b.qty - a.qty);
+    container.innerHTML = sorted.map(t => `
+      <div class="list-item">
+        <strong>${t.name}</strong>
+        <span class="badge">${t.qty} ${t.unit}</span>
+      </div>
+    `).join('');
+  }
+
+  /* ==================== COPIAR (TEXTO / EXCEL) Y JSON DESPENSA ==================== */
+  function openCopyPantryModal() {
+    document.getElementById('modal-copy-pantry').classList.add('open');
+  }
+
+  function executeCopyPantry(format) {
+    const scope = document.getElementById('copy-pantry-scope').value;
+    const groupBy = document.getElementById('copy-pantry-group').value;
+
+    const items = scope === 'low'
+      ? state.pantry.filter(x => x.qty <= x.min)
+      : [...state.pantry];
+
+    if (!items.length) {
+      showToast('No hay productos para copiar');
+      return;
+    }
+
+    const sorted = items.sort((a, b) => {
+      const ka = groupBy === 'type' ? (a.type || 'Otros') : (a.location || 'Despensa / Mueble');
+      const kb = groupBy === 'type' ? (b.type || 'Otros') : (b.location || 'Despensa / Mueble');
+      return ka.localeCompare(kb) || a.name.localeCompare(b.name);
+    });
+
+    let output = '';
+    if (format === 'excel') {
+      const header = 'Tipo\tLugar\tProducto\tCantidad\tUnidad\tEstado';
+      const rows = sorted.map(x =>
+        `${x.type || 'Otros'}\t${x.location || 'Despensa / Mueble'}\t${x.name}\t${x.qty}\t${x.unit}\t${x.qty <= x.min ? 'Bajo' : 'OK'}`
+      );
+      output = [header, ...rows].join('\n');
+    } else {
+      const title = scope === 'low' ? '🛒 *LISTA DE FALTANTES*' : '📦 *INVENTARIO DESPENSA*';
+      const groups = {};
+      sorted.forEach(x => {
+        const k = groupBy === 'type' ? (x.type || 'Otros') : (x.location || 'Despensa / Mueble');
+        if (!groups[k]) groups[k] = [];
+        groups[k].push(x);
+      });
+      output = title + '\n\n' + Object.keys(groups).map(k =>
+        `*${k.toUpperCase()}*\n` + groups[k].map(x => `• ${x.name}: ${x.qty} ${x.unit}`).join('\n')
+      ).join('\n\n');
+    }
+
+    closeModal('modal-copy-pantry');
+    copyToClipboard(output, format === 'excel' ? 'Copiado en formato Excel' : 'Copiado en formato Texto');
+  }
+
+  function exportPantryJSON() {
+    const payload = {
+      exportedAt: todayStr(),
+      pantry: state.pantry,
+      consumptionLogs: state.consumptionLogs
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pragmafit_despensa_${todayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('JSON de Despensa descargado');
   }
 
   /* ==================== RECETAS Y MENÚ ==================== */
@@ -1727,6 +2185,12 @@
   }
 
   function openRecipeModal() {
+    document.getElementById('rec-name').value = '';
+    document.getElementById('rec-servings').value = '2';
+    document.getElementById('rec-kcal').value = '';
+    document.getElementById('rec-prot').value = '';
+    document.getElementById('rec-carb').value = '';
+    document.getElementById('rec-fat').value = '';
     document.getElementById('rec-ing-builder').innerHTML = '';
     addRecipeIngRow();
     document.getElementById('modal-recipe').classList.add('open');
@@ -1772,6 +2236,8 @@
   }
 
   function deleteRecipe(idx) {
+    const rec = state.recipes[idx];
+    if (!confirm(`¿Seguro que quieres borrar la receta "${rec.name}"?`)) return;
     state.recipes.splice(idx, 1);
     saveState();
     renderRecipes();
@@ -1823,7 +2289,9 @@
       activeRecipeToServe.ingredients.forEach(ing => {
         const pan = state.pantry.find(x => x.id === ing.pantryId);
         if (pan) {
-          pan.qty = Math.max(0, +(pan.qty - ing.qty * ratio).toFixed(2));
+          const used = +(ing.qty * ratio).toFixed(2);
+          pan.qty = Math.max(0, +(pan.qty - used).toFixed(2));
+          recordConsumption(pan, used, date);
         }
       });
     }
@@ -1857,7 +2325,6 @@
       `;
     }).join('');
 
-    // Historial Gym
     const sessions = state.gymHistory.filter(s => s.profileId === p.id);
     document.getElementById('gym-sessions-count').textContent = `${sessions.length} sesiones`;
     document.getElementById('gym-history-list').innerHTML = sessions.length
@@ -1891,6 +2358,7 @@
   }
 
   function deleteProgressEntry(idx) {
+    if (!confirm('¿Eliminar esta medición de peso?')) return;
     const p = getActiveProfile();
     state.progressLogs[p.id].splice(idx, 1);
     saveState();
@@ -2002,7 +2470,6 @@
   renderProfileSelect();
   selectGymDay(state.activeGymDay || 0);
 
-  // Registro Service Worker PWA
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
