@@ -117,7 +117,6 @@
       border-color: var(--accent);
     }
 
-    /* Input con botón X para limpiar */
     .input-clear-wrap {
       position: relative;
       display: flex;
@@ -284,10 +283,10 @@
     .pills::-webkit-scrollbar { display: none; }
 
     .pill {
-      flex: 1;
+      flex: 1 0 auto;
       white-space: nowrap;
       text-align: center;
-      padding: 8px 12px;
+      padding: 8px 14px;
       border-radius: 10px;
       font-weight: 700;
       font-size: 0.84rem;
@@ -300,6 +299,12 @@
     .pill.active {
       background-color: var(--accent);
       color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .pill-add {
+      border-style: dashed;
+      color: var(--accent);
       border-color: var(--accent);
     }
 
@@ -722,7 +727,7 @@
       </div>
     </section>
 
-    <!-- ==================== VISTA 3: DESPENSA (V2.5) ==================== -->
+    <!-- ==================== VISTA 3: DESPENSA (V2.6) ==================== -->
     <section id="view-pantry" class="view">
       <div class="pills">
         <button class="pill active" id="pill-pantry-stock" onclick="switchPantryTab('stock')">📦 Inventario</button>
@@ -731,9 +736,12 @@
 
       <!-- Subvista Stock -->
       <div id="pantry-sub-stock">
+        <!-- Barra de categorías estilo Gym + botón agregar categoría -->
+        <div class="pills" id="pantry-cat-pills"></div>
+
         <div class="card">
           <div class="card-header">
-            <span class="card-title">Despensa</span>
+            <span class="card-title" id="pantry-current-title">Despensa</span>
             <div style="display:flex; gap:6px;">
               <button class="btn btn-bronze btn-sm" onclick="openConsumeModal()">📉 Consumido</button>
               <button class="btn btn-sm" onclick="openPantryModal()">+ Agregar</button>
@@ -741,10 +749,16 @@
           </div>
 
           <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
-            <select id="pantry-group-by" onchange="renderPantry()" style="flex:1; font-size:0.82rem;">
-              <option value="type">Agrupar por: Tipo</option>
-              <option value="location">Agrupar por: Lugar</option>
+            <select id="pantry-sort-by" onchange="renderPantry()" style="flex:1; min-width:130px; font-size:0.82rem;">
+              <option value="qty_desc">Orden: Mayor a menor</option>
+              <option value="qty_asc">Orden: Menor a mayor</option>
+              <option value="low_first">Orden: Stock bajo primero</option>
+              <option value="name_asc">Orden: A - Z</option>
+            </select>
+            <select id="pantry-group-by" onchange="renderPantry()" style="flex:1; min-width:120px; font-size:0.82rem;">
               <option value="none">Sin agrupar</option>
+              <option value="location">Agrupar: Lugar</option>
+              <option value="type">Agrupar: Tipo</option>
             </select>
             <button class="btn btn-ghost btn-sm" onclick="openCopyPantryModal()">📋 Copiar</button>
             <button class="btn btn-ghost btn-sm" onclick="exportPantryJSON()">⬇️ JSON</button>
@@ -999,23 +1013,15 @@
       <input type="hidden" id="pan-edit-id" />
       <div class="form-grid">
         <div class="form-full">
-          <label class="field-lbl">Alimento</label>
+          <label class="field-lbl">Alimento / Producto</label>
           <div class="input-clear-wrap">
             <input type="text" id="pan-name" placeholder="Ej: Pechuga de pollo" />
             <button type="button" class="input-clear-btn" onclick="clearField('pan-name')">✕</button>
           </div>
         </div>
         <div>
-          <label class="field-lbl">Tipo / Categoría</label>
-          <select id="pan-type" style="width:100%;">
-            <option value="Proteínas">Proteínas</option>
-            <option value="Carbohidratos">Carbohidratos</option>
-            <option value="Lácteos">Lácteos</option>
-            <option value="Verduras y Frutas">Verduras y Frutas</option>
-            <option value="Grasas y Salsas">Grasas y Salsas</option>
-            <option value="Bebidas y Snacks">Bebidas y Snacks</option>
-            <option value="Otros">Otros</option>
-          </select>
+          <label class="field-lbl">Categoría</label>
+          <select id="pan-type" style="width:100%;"></select>
         </div>
         <div>
           <label class="field-lbl">Lugar de Almac.</label>
@@ -1023,6 +1029,7 @@
             <option value="Despensa / Mueble">Despensa / Mueble</option>
             <option value="Refrigerador">Refrigerador</option>
             <option value="Freezer">Freezer</option>
+            <option value="Baño / Aseo">Baño / Aseo</option>
           </select>
         </div>
         <div>
@@ -1048,6 +1055,24 @@
         </div>
       </div>
       <button class="btn btn-block" onclick="savePantryItem()">Guardar en Despensa</button>
+    </div>
+  </div>
+
+  <!-- Modal Nueva Categoría de Despensa -->
+  <div id="modal-pantry-cat" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title">Nueva Categoría</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-pantry-cat')">✕</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="field-lbl">Nombre (puedes incluir emoji, ej: 👶 Alanna)</label>
+        <div class="input-clear-wrap">
+          <input type="text" id="new-cat-name" placeholder="Ej: Congelados" />
+          <button type="button" class="input-clear-btn" onclick="clearField('new-cat-name')">✕</button>
+        </div>
+      </div>
+      <button class="btn btn-block" onclick="saveNewPantryCategory()">Crear Categoría</button>
     </div>
   </div>
 
@@ -1090,7 +1115,7 @@
         <div class="form-full">
           <label class="field-lbl">Ordenar / Categorizar por</label>
           <select id="copy-pantry-group" style="width:100%;">
-            <option value="type">Tipo de alimento</option>
+            <option value="type">Categoría</option>
             <option value="location">Lugar de almacenamiento</option>
           </select>
         </div>
@@ -1202,9 +1227,21 @@
 <script>
   const STORAGE_KEY = 'pragmafit_data_v1';
 
+  const DEFAULT_CATEGORIES = [
+    'Proteínas',
+    'Carbohidratos',
+    'Lácteos',
+    'Verduras y Frutas',
+    'Grasas y Salsas',
+    'Bebidas y Snacks',
+    'Aseo y Hogar',
+    'Otros'
+  ];
+
   const DEFAULT_DATA = {
     activeProfileId: 'p_diego',
     activeGymDay: 0,
+    pantryCategories: [...DEFAULT_CATEGORIES],
     profiles: [
       {
         id: 'p_diego',
@@ -1263,7 +1300,7 @@
       { id: 'pan_7', name: 'Champiñones', qty: 1, unit: 'bandeja', min: 1, type: 'Verduras y Frutas', location: 'Refrigerador' },
       { id: 'pan_8', name: 'Crema de leche', qty: 1, unit: 'un', min: 1, type: 'Lácteos', location: 'Refrigerador' }
     ],
-    consumptionLogs: [], // { date: 'YYYY-MM-DD', pantryId, name, qty, unit }
+    consumptionLogs: [],
     products: [
       { id: 'pr_1', name: 'Huevo entero (1 un)', kcal: 72, prot: 6.3, carb: 0.4, fat: 5.0, pantryId: 'pan_1', pantryStep: 1 },
       { id: 'pr_2', name: 'Pechuga de pollo (150g crudo)', kcal: 165, prot: 31.0, carb: 0, fat: 3.6, pantryId: 'pan_2', pantryStep: 0.15 },
@@ -1316,6 +1353,7 @@
   let timerSeconds = 0;
   let activeRecipeToServe = null;
   let consumptionPeriod = 'week';
+  let activePantryCategory = 'ALL';
 
   function loadState() {
     try {
@@ -1324,7 +1362,9 @@
       const parsed = JSON.parse(raw);
       const merged = { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
       if (!Array.isArray(merged.consumptionLogs)) merged.consumptionLogs = [];
-      // Compatibilidad con ítems antiguos de despensa sin tipo/lugar
+      if (!Array.isArray(merged.pantryCategories) || !merged.pantryCategories.length) {
+        merged.pantryCategories = [...DEFAULT_CATEGORIES];
+      }
       merged.pantry = (merged.pantry || []).map(item => ({
         ...item,
         type: item.type || 'Otros',
@@ -1379,7 +1419,7 @@
 
     if (viewName === 'gym') renderGym();
     if (viewName === 'nutri') renderNutri();
-    if (viewName === 'pantry') { renderPantry(); renderConsumptionStats(); }
+    if (viewName === 'pantry') { renderPantryCatPills(); renderPantry(); renderConsumptionStats(); }
     if (viewName === 'recipes') renderRecipes();
     if (viewName === 'progress') renderProgress();
   }
@@ -1817,7 +1857,7 @@
     renderNutri();
   }
 
-  /* ==================== DESPENSA (V2.5) ==================== */
+  /* ==================== DESPENSA (V2.6) ==================== */
   function switchPantryTab(tab) {
     document.getElementById('pantry-sub-stock').style.display = tab === 'stock' ? 'block' : 'none';
     document.getElementById('pantry-sub-stats').style.display = tab === 'stats' ? 'block' : 'none';
@@ -1826,10 +1866,72 @@
     if (tab === 'stats') renderConsumptionStats();
   }
 
+  function renderPantryCatPills() {
+    const wrap = document.getElementById('pantry-cat-pills');
+    const allBtn = `<button class="pill ${activePantryCategory === 'ALL' ? 'active' : ''}" onclick="selectPantryCategory('ALL')">📦 Todos</button>`;
+    const catBtns = state.pantryCategories.map(cat => {
+      const safe = cat.replace(/'/g, "\\'");
+      return `<button class="pill ${activePantryCategory === cat ? 'active' : ''}" onclick="selectPantryCategory('${safe}')">${cat}</button>`;
+    }).join('');
+    const addBtn = `<button class="pill pill-add" onclick="openNewPantryCatModal()">+ Categoría</button>`;
+    wrap.innerHTML = allBtn + catBtns + addBtn;
+  }
+
+  function selectPantryCategory(cat) {
+    activePantryCategory = cat;
+    renderPantryCatPills();
+    renderPantry();
+  }
+
+  function openNewPantryCatModal() {
+    document.getElementById('new-cat-name').value = '';
+    document.getElementById('modal-pantry-cat').classList.add('open');
+    setTimeout(() => document.getElementById('new-cat-name').focus(), 100);
+  }
+
+  function saveNewPantryCategory() {
+    const name = document.getElementById('new-cat-name').value.trim();
+    if (!name) {
+      showToast('Escribe un nombre para la categoría');
+      return;
+    }
+    if (!state.pantryCategories.includes(name)) {
+      state.pantryCategories.push(name);
+      saveState();
+    }
+    activePantryCategory = name;
+    closeModal('modal-pantry-cat');
+    renderPantryCatPills();
+    renderPantry();
+    showToast(`Categoría "${name}" creada`);
+  }
+
+  function sortPantryItems(items) {
+    const sortBy = document.getElementById('pantry-sort-by').value;
+    const copy = [...items];
+    if (sortBy === 'qty_desc') return copy.sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name));
+    if (sortBy === 'qty_asc') return copy.sort((a, b) => a.qty - b.qty || a.name.localeCompare(b.name));
+    if (sortBy === 'low_first') {
+      return copy.sort((a, b) => {
+        const aLow = a.qty <= a.min ? 0 : 1;
+        const bLow = b.qty <= b.min ? 0 : 1;
+        return aLow - bLow || a.qty - b.qty;
+      });
+    }
+    return copy.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
   function renderPantry() {
     const list = document.getElementById('pantry-list');
-    if (!state.pantry.length) {
-      list.innerHTML = '<div class="muted">Despensa vacía.</div>';
+    const titleEl = document.getElementById('pantry-current-title');
+    titleEl.textContent = activePantryCategory === 'ALL' ? 'Despensa (Todos)' : activePantryCategory;
+
+    const filtered = activePantryCategory === 'ALL'
+      ? state.pantry
+      : state.pantry.filter(x => (x.type || 'Otros') === activePantryCategory);
+
+    if (!filtered.length) {
+      list.innerHTML = '<div class="muted">Sin productos en esta categoría.</div>';
       return;
     }
 
@@ -1861,12 +1963,12 @@
     };
 
     if (groupBy === 'none') {
-      list.innerHTML = state.pantry.map(renderRow).join('');
+      list.innerHTML = sortPantryItems(filtered).map(renderRow).join('');
       return;
     }
 
     const groups = {};
-    state.pantry.forEach(item => {
+    filtered.forEach(item => {
       const key = groupBy === 'type' ? (item.type || 'Otros') : (item.location || 'Despensa / Mueble');
       if (!groups[key]) groups[key] = [];
       groups[key].push(item);
@@ -1874,7 +1976,7 @@
 
     list.innerHTML = Object.keys(groups).sort().map(gKey => `
       <div class="group-title">${gKey} (${groups[gKey].length})</div>
-      ${groups[gKey].map(renderRow).join('')}
+      ${sortPantryItems(groups[gKey]).map(renderRow).join('')}
     `).join('');
   }
 
@@ -1897,13 +1999,19 @@
   }
 
   function openPantryModal(editId = null) {
+    const typeSel = document.getElementById('pan-type');
+    typeSel.innerHTML = state.pantryCategories.map(c => `<option value="${c}">${c}</option>`).join('');
+
     if (editId) {
       const item = state.pantry.find(x => x.id === editId);
       if (!item) return;
+      if (item.type && !state.pantryCategories.includes(item.type)) {
+        typeSel.innerHTML += `<option value="${item.type}">${item.type}</option>`;
+      }
       document.getElementById('modal-pantry-title').textContent = 'Editar Ítem de Despensa';
       document.getElementById('pan-edit-id').value = item.id;
       document.getElementById('pan-name').value = item.name;
-      document.getElementById('pan-type').value = item.type || 'Otros';
+      typeSel.value = item.type || 'Otros';
       document.getElementById('pan-location').value = item.location || 'Despensa / Mueble';
       document.getElementById('pan-qty').value = item.qty;
       document.getElementById('pan-unit').value = item.unit;
@@ -1912,7 +2020,7 @@
       document.getElementById('modal-pantry-title').textContent = 'Nuevo Ítem de Despensa';
       document.getElementById('pan-edit-id').value = '';
       document.getElementById('pan-name').value = '';
-      document.getElementById('pan-type').value = 'Proteínas';
+      typeSel.value = activePantryCategory !== 'ALL' ? activePantryCategory : state.pantryCategories[0];
       document.getElementById('pan-location').value = 'Despensa / Mueble';
       document.getElementById('pan-qty').value = '1';
       document.getElementById('pan-unit').value = 'un';
@@ -2048,12 +2156,11 @@
     const container = document.getElementById('consumption-stats-list');
     const now = new Date();
     const today = todayStr();
-    const currentMonth = today.slice(0, 7); // YYYY-MM
+    const currentMonth = today.slice(0, 7);
 
     const filtered = state.consumptionLogs.filter(log => {
       if (consumptionPeriod === 'total') return true;
       if (consumptionPeriod === 'month') return log.date.startsWith(currentMonth);
-      // week: últimos 7 días
       const d = new Date(log.date + 'T00:00:00');
       const diffDays = (now - d) / (1000 * 60 * 60 * 24);
       return diffDays <= 7;
@@ -2101,18 +2208,18 @@
     const sorted = items.sort((a, b) => {
       const ka = groupBy === 'type' ? (a.type || 'Otros') : (a.location || 'Despensa / Mueble');
       const kb = groupBy === 'type' ? (b.type || 'Otros') : (b.location || 'Despensa / Mueble');
-      return ka.localeCompare(kb) || a.name.localeCompare(b.name);
+      return ka.localeCompare(kb) || b.qty - a.qty;
     });
 
     let output = '';
     if (format === 'excel') {
-      const header = 'Tipo\tLugar\tProducto\tCantidad\tUnidad\tEstado';
+      const header = 'Categoría\tLugar\tProducto\tCantidad\tUnidad\tEstado';
       const rows = sorted.map(x =>
         `${x.type || 'Otros'}\t${x.location || 'Despensa / Mueble'}\t${x.name}\t${x.qty}\t${x.unit}\t${x.qty <= x.min ? 'Bajo' : 'OK'}`
       );
       output = [header, ...rows].join('\n');
     } else {
-      const title = scope === 'low' ? '🛒 *LISTA DE FALTANTES*' : '📦 *INVENTARIO DESPENSA*';
+      const title = scope === 'low' ? '🛒 *LISTA DE FALTANTES (PRAGMAFIT)*' : '📦 *INVENTARIO DESPENSA (PRAGMAFIT)*';
       const groups = {};
       sorted.forEach(x => {
         const k = groupBy === 'type' ? (x.type || 'Otros') : (x.location || 'Despensa / Mueble');
@@ -2131,6 +2238,7 @@
   function exportPantryJSON() {
     const payload = {
       exportedAt: todayStr(),
+      pantryCategories: state.pantryCategories,
       pantry: state.pantry,
       consumptionLogs: state.consumptionLogs
     };
