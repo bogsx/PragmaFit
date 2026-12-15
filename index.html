@@ -271,6 +271,30 @@
       line-height: 1.4;
     }
 
+    details.recipe-steps {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+    }
+
+    details.recipe-steps summary {
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--accent);
+      list-style: none;
+    }
+
+    details.recipe-steps pre {
+      font-family: inherit;
+      white-space: pre-wrap;
+      margin-top: 8px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
     .pills {
       display: flex;
       gap: 6px;
@@ -727,16 +751,14 @@
       </div>
     </section>
 
-    <!-- ==================== VISTA 3: DESPENSA (V2.6) ==================== -->
+    <!-- ==================== VISTA 3: DESPENSA ==================== -->
     <section id="view-pantry" class="view">
       <div class="pills">
         <button class="pill active" id="pill-pantry-stock" onclick="switchPantryTab('stock')">📦 Inventario</button>
         <button class="pill" id="pill-pantry-stats" onclick="switchPantryTab('stats')">📊 Consumo</button>
       </div>
 
-      <!-- Subvista Stock -->
       <div id="pantry-sub-stock">
-        <!-- Barra de categorías estilo Gym + botón agregar categoría -->
         <div class="pills" id="pantry-cat-pills"></div>
 
         <div class="card">
@@ -768,7 +790,6 @@
         </div>
       </div>
 
-      <!-- Subvista Estadísticas de Consumo -->
       <div id="pantry-sub-stats" style="display:none;">
         <div class="card">
           <div class="card-header">
@@ -785,15 +806,18 @@
       </div>
     </section>
 
-    <!-- ==================== VISTA 4: RECETAS Y MENÚ ==================== -->
+    <!-- ==================== VISTA 4: RECETAS Y MENÚ (V2.7) ==================== -->
     <section id="view-recipes" class="view">
       <div class="card">
         <div class="card-header">
           <div>
             <span class="card-title">Recetas y Menú</span>
-            <div class="muted">Cruce automático con tu despensa y reparto por platos</div>
+            <div class="muted">Cruce automático con despensa, pasos y carga JSON</div>
           </div>
-          <button class="btn btn-sm" onclick="openRecipeModal()">+ Nueva Receta</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-ghost btn-sm" onclick="openImportRecipesModal()">📥 Importar JSON</button>
+            <button class="btn btn-sm" onclick="openRecipeModal()">+ Nueva</button>
+          </div>
         </div>
         <div id="recipes-list"></div>
       </div>
@@ -1066,7 +1090,7 @@
         <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-pantry-cat')">✕</button>
       </div>
       <div style="margin-bottom:10px;">
-        <label class="field-lbl">Nombre (puedes incluir emoji, ej: 👶 Alanna)</label>
+        <label class="field-lbl">Nombre (puedes incluir emoji)</label>
         <div class="input-clear-wrap">
           <input type="text" id="new-cat-name" placeholder="Ej: Congelados" />
           <button type="button" class="input-clear-btn" onclick="clearField('new-cat-name')">✕</button>
@@ -1076,7 +1100,7 @@
     </div>
   </div>
 
-  <!-- Modal Registrar Consumo (Manual o desde Receta) -->
+  <!-- Modal Registrar Consumo -->
   <div id="modal-consume" class="modal-backdrop">
     <div class="modal">
       <div class="card-header">
@@ -1097,7 +1121,7 @@
     </div>
   </div>
 
-  <!-- Modal Copiar Despensa (Excel o Texto) -->
+  <!-- Modal Copiar Despensa -->
   <div id="modal-copy-pantry" class="modal-backdrop">
     <div class="modal">
       <div class="card-header">
@@ -1127,13 +1151,14 @@
     </div>
   </div>
 
-  <!-- Modal Nueva Receta -->
+  <!-- Modal Receta (Crear / Editar + Pasos) -->
   <div id="modal-recipe" class="modal-backdrop">
     <div class="modal">
       <div class="card-header">
-        <span class="card-title">Crear Receta</span>
+        <span class="card-title" id="modal-recipe-title">Crear Receta</span>
         <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-recipe')">✕</button>
       </div>
+      <input type="hidden" id="rec-edit-id" />
       <div class="form-grid">
         <div class="form-full">
           <label class="field-lbl">Nombre de la Receta</label>
@@ -1163,12 +1188,32 @@
           <input type="number" id="rec-fat" placeholder="14" style="width:100%;" />
         </div>
       </div>
+
       <div style="margin:8px 0;">
         <label class="field-lbl">Ingredientes (descuenta de despensa al cocinar)</label>
         <div id="rec-ing-builder"></div>
         <button class="btn btn-ghost btn-sm" style="margin-top:6px;" onclick="addRecipeIngRow()">+ Ingrediente</button>
       </div>
+
+      <div style="margin:10px 0;">
+        <label class="field-lbl">Pasos / Preparación</label>
+        <textarea id="rec-steps" rows="4" style="width:100%;" placeholder="1. Cortar el pollo en cubos...&#10;2. Saltear a fuego medio..."></textarea>
+      </div>
+
       <button class="btn btn-block" onclick="saveRecipe()">Guardar Receta</button>
+    </div>
+  </div>
+
+  <!-- Modal Importar Recetas JSON -->
+  <div id="modal-import-recipes" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title">Importar Recetas (JSON)</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-import-recipes')">✕</button>
+      </div>
+      <p class="muted" style="margin-bottom:8px;">Pega aquí el bloque JSON con tus recetas. Se agregarán a tu lista sin borrar las que ya tienes.</p>
+      <textarea id="import-recipes-json" rows="8" style="width:100%; font-family:monospace; font-size:0.78rem;" placeholder='[ { "name": "Pollo con arroz", ... } ]'></textarea>
+      <button class="btn btn-block" style="margin-top:10px;" onclick="confirmImportRecipes()">Cargar Recetas</button>
     </div>
   </div>
 
@@ -1321,7 +1366,8 @@
         ingredients: [
           { pantryId: 'pan_2', qty: 0.4 },
           { pantryId: 'pan_5', qty: 0.2 }
-        ]
+        ],
+        steps: '1. Cocer el arroz.\n2. Cortar el pollo en cubos y dorar en sartén.\n3. Agregar salsa teriyaki/soya y reducir 3 minutos.\n4. Servir sobre el arroz.'
       },
       {
         id: 'rec_2',
@@ -1336,7 +1382,8 @@
           { pantryId: 'pan_3', qty: 2 },
           { pantryId: 'pan_7', qty: 0.5 },
           { pantryId: 'pan_8', qty: 0.5 }
-        ]
+        ],
+        steps: '1. Cocer la pasta al dente.\n2. Saltear champiñones laminados.\n3. Sumar el atún drenado y la crema a fuego bajo 2 minutos.\n4. Mezclar con la pasta y servir.'
       }
     ],
     nutriLogs: {},
@@ -1369,6 +1416,10 @@
         ...item,
         type: item.type || 'Otros',
         location: item.location || 'Despensa / Mueble'
+      }));
+      merged.recipes = (merged.recipes || []).map(r => ({
+        ...r,
+        steps: r.steps || ''
       }));
       return merged;
     } catch (e) {
@@ -1496,7 +1547,7 @@
     const p = getActiveProfile();
     const logs = state.progressLogs[p.id] || [];
     const lastWeight = logs.length ? `${logs[logs.length - 1].weight} kg` : 'Sin registro';
-    const text = `📋 *FICHA - ${p.name.toUpperCase()}*\n` +
+    const text = `📋 *FICHA PRAGMAFIT - ${p.name.toUpperCase()}*\n` +
       `• Altura: ${p.height} cm | Sexo: ${p.sex === 'M' ? 'Hombre' : 'Mujer'}\n` +
       `• Peso actual: ${lastWeight} → Meta: ${p.targetWeight} kg\n` +
       `• Objetivo diario: ${p.kcal} kcal\n` +
@@ -1857,7 +1908,7 @@
     renderNutri();
   }
 
-  /* ==================== DESPENSA (V2.6) ==================== */
+  /* ==================== DESPENSA ==================== */
   function switchPantryTab(tab) {
     document.getElementById('pantry-sub-stock').style.display = tab === 'stock' ? 'block' : 'none';
     document.getElementById('pantry-sub-stats').style.display = tab === 'stats' ? 'block' : 'none';
@@ -2187,7 +2238,7 @@
     `).join('');
   }
 
-  /* ==================== COPIAR (TEXTO / EXCEL) Y JSON DESPENSA ==================== */
+  /* ==================== COPIAR Y JSON DESPENSA ==================== */
   function openCopyPantryModal() {
     document.getElementById('modal-copy-pantry').classList.add('open');
   }
@@ -2219,7 +2270,7 @@
       );
       output = [header, ...rows].join('\n');
     } else {
-      const title = scope === 'low' ? '🛒 *LISTA DE FALTANTES*' : '📦 *INVENTARIO DESPENSA)*';
+      const title = scope === 'low' ? '🛒 *LISTA DE FALTANTES *' : '📦 *INVENTARIO DESPENSA *';
       const groups = {};
       sorted.forEach(x => {
         const k = groupBy === 'type' ? (x.type || 'Otros') : (x.location || 'Despensa / Mueble');
@@ -2252,12 +2303,12 @@
     showToast('JSON de Despensa descargado');
   }
 
-  /* ==================== RECETAS Y MENÚ ==================== */
+  /* ==================== RECETAS Y MENÚ (V2.7) ==================== */
   function checkRecipeAvailability(rec) {
     let canCook = true;
-    const details = rec.ingredients.map(ing => {
+    const details = (rec.ingredients || []).map(ing => {
       const pan = state.pantry.find(x => x.id === ing.pantryId);
-      if (!pan) return { name: 'Ingrediente eliminado', ok: false };
+      if (!pan) return { name: 'Ingrediente no vinculado', ok: false };
       const ok = pan.qty >= ing.qty;
       if (!ok) canCook = false;
       return { name: `${pan.name} (${ing.qty} ${pan.unit})`, ok };
@@ -2267,8 +2318,20 @@
 
   function renderRecipes() {
     const list = document.getElementById('recipes-list');
+    if (!state.recipes.length) {
+      list.innerHTML = '<div class="muted">Aún no tienes recetas guardadas.</div>';
+      return;
+    }
+
     list.innerHTML = state.recipes.map((rec, idx) => {
       const status = checkRecipeAvailability(rec);
+      const stepsBlock = rec.steps && rec.steps.trim()
+        ? `<details class="recipe-steps">
+             <summary>📖 Ver pasos de preparación</summary>
+             <pre>${rec.steps.replace(/</g, '&lt;')}</pre>
+           </details>`
+        : '';
+
       return `
         <div class="card" style="background-color:var(--surface-alt); box-shadow:none;">
           <div class="card-header">
@@ -2283,8 +2346,10 @@
           <div class="muted" style="margin-bottom:10px;">
             ${status.details.map(d => `<span style="margin-right:8px;">${d.ok ? '✅' : '⚠️'} ${d.name}</span>`).join('')}
           </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-sm" style="flex:1;" onclick="openServeModal(${idx})">🍽 Cocinar y Repartir Platos</button>
+          ${stepsBlock}
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" style="flex:1;" onclick="openServeModal(${idx})">🍽 Cocinar y Repartir</button>
+            <button class="btn btn-ghost btn-sm" onclick="openRecipeModal('${rec.id}')">✏️</button>
             <button class="btn btn-ghost btn-sm" onclick="deleteRecipe(${idx})">🗑</button>
           </div>
         </div>
@@ -2292,33 +2357,61 @@
     }).join('');
   }
 
-  function openRecipeModal() {
-    document.getElementById('rec-name').value = '';
-    document.getElementById('rec-servings').value = '2';
-    document.getElementById('rec-kcal').value = '';
-    document.getElementById('rec-prot').value = '';
-    document.getElementById('rec-carb').value = '';
-    document.getElementById('rec-fat').value = '';
+  function openRecipeModal(editId = null) {
     document.getElementById('rec-ing-builder').innerHTML = '';
-    addRecipeIngRow();
+
+    if (editId) {
+      const rec = state.recipes.find(r => r.id === editId);
+      if (!rec) return;
+      document.getElementById('modal-recipe-title').textContent = 'Editar Receta';
+      document.getElementById('rec-edit-id').value = rec.id;
+      document.getElementById('rec-name').value = rec.name;
+      document.getElementById('rec-servings').value = rec.servings;
+      document.getElementById('rec-kcal').value = rec.kcal;
+      document.getElementById('rec-prot').value = rec.prot;
+      document.getElementById('rec-carb').value = rec.carb;
+      document.getElementById('rec-fat').value = rec.fat;
+      document.getElementById('rec-steps').value = rec.steps || '';
+
+      if (rec.ingredients && rec.ingredients.length) {
+        rec.ingredients.forEach(ing => addRecipeIngRow(ing.pantryId, ing.qty));
+      } else {
+        addRecipeIngRow();
+      }
+    } else {
+      document.getElementById('modal-recipe-title').textContent = 'Crear Receta';
+      document.getElementById('rec-edit-id').value = '';
+      document.getElementById('rec-name').value = '';
+      document.getElementById('rec-servings').value = '2';
+      document.getElementById('rec-kcal').value = '';
+      document.getElementById('rec-prot').value = '';
+      document.getElementById('rec-carb').value = '';
+      document.getElementById('rec-fat').value = '';
+      document.getElementById('rec-steps').value = '';
+      addRecipeIngRow();
+    }
     document.getElementById('modal-recipe').classList.add('open');
   }
 
-  function addRecipeIngRow() {
+  function addRecipeIngRow(selectedPantryId = '', qtyVal = 1) {
     const div = document.createElement('div');
-    div.style.cssText = 'display:grid; grid-template-columns:2fr 1fr; gap:6px; margin-top:6px;';
+    div.style.cssText = 'display:grid; grid-template-columns:1fr 78px 34px; gap:6px; margin-top:6px; align-items:center;';
     div.innerHTML = `
       <select class="rec-ing-sel">
-        ${state.pantry.map(p => `<option value="${p.id}">${p.name} (${p.unit})</option>`).join('')}
+        ${state.pantry.map(p => `<option value="${p.id}" ${p.id === selectedPantryId ? 'selected' : ''}>${p.name} (${p.unit})</option>`).join('')}
       </select>
-      <input type="number" class="rec-ing-qty" step="0.1" value="1" placeholder="Cant." />
+      <input type="number" class="rec-ing-qty" step="0.1" value="${qtyVal}" placeholder="Cant." />
+      <button type="button" class="btn btn-ghost btn-sm" onclick="this.parentElement.remove()">✕</button>
     `;
     document.getElementById('rec-ing-builder').appendChild(div);
   }
 
   function saveRecipe() {
     const name = document.getElementById('rec-name').value.trim();
-    if (!name) return;
+    if (!name) {
+      showToast('Escribe un nombre para la receta');
+      return;
+    }
     const ingSels = document.querySelectorAll('.rec-ing-sel');
     const ingQtys = document.querySelectorAll('.rec-ing-qty');
     const ingredients = [];
@@ -2327,20 +2420,69 @@
       if (sel.value && qty > 0) ingredients.push({ pantryId: sel.value, qty });
     });
 
-    state.recipes.push({
-      id: 'rec_' + Date.now(),
+    const editId = document.getElementById('rec-edit-id').value;
+    const payload = {
       name,
       servings: parseInt(document.getElementById('rec-servings').value) || 2,
       kcal: parseFloat(document.getElementById('rec-kcal').value) || 450,
       prot: parseFloat(document.getElementById('rec-prot').value) || 35,
       carb: parseFloat(document.getElementById('rec-carb').value) || 40,
       fat: parseFloat(document.getElementById('rec-fat').value) || 12,
-      ingredients
-    });
+      ingredients,
+      steps: document.getElementById('rec-steps').value.trim()
+    };
+
+    if (editId) {
+      const idx = state.recipes.findIndex(r => r.id === editId);
+      if (idx !== -1) state.recipes[idx] = { ...state.recipes[idx], ...payload };
+      showToast('Receta actualizada');
+    } else {
+      state.recipes.push({ id: 'rec_' + Date.now(), ...payload });
+      showToast('Receta guardada');
+    }
+
     saveState();
     closeModal('modal-recipe');
     renderRecipes();
-    showToast('Receta guardada');
+  }
+
+  function openImportRecipesModal() {
+    document.getElementById('import-recipes-json').value = '';
+    document.getElementById('modal-import-recipes').classList.add('open');
+  }
+
+  function confirmImportRecipes() {
+    const raw = document.getElementById('import-recipes-json').value.trim();
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.recipes) ? parsed.recipes : null);
+      if (!arr || !arr.length) throw new Error('Formato inválido');
+
+      let added = 0;
+      arr.forEach((r, idx) => {
+        if (!r.name) return;
+        state.recipes.push({
+          id: r.id || ('rec_' + Date.now() + '_' + idx),
+          name: r.name,
+          servings: parseInt(r.servings) || 2,
+          kcal: parseFloat(r.kcal) || 0,
+          prot: parseFloat(r.prot) || 0,
+          carb: parseFloat(r.carb) || 0,
+          fat: parseFloat(r.fat) || 0,
+          ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
+          steps: r.steps || ''
+        });
+        added++;
+      });
+
+      saveState();
+      closeModal('modal-import-recipes');
+      renderRecipes();
+      showToast(`${added} receta(s) importada(s)`);
+    } catch (e) {
+      showToast('JSON inválido. Revisa que esté completo.');
+    }
   }
 
   function deleteRecipe(idx) {
@@ -2394,7 +2536,7 @@
 
     if (totalServed > 0) {
       const ratio = totalServed / (activeRecipeToServe.servings || 1);
-      activeRecipeToServe.ingredients.forEach(ing => {
+      (activeRecipeToServe.ingredients || []).forEach(ing => {
         const pan = state.pantry.find(x => x.id === ing.pantryId);
         if (pan) {
           const used = +(ing.qty * ratio).toFixed(2);
